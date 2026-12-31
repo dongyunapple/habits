@@ -7,12 +7,14 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="습관 트래커">
-<meta name="description" content="습관 트래커 v.5.6.0 — 매일의 습관과 할일을 가볍게 기록하는 앱">
+<meta name="description" content="습관 트래커 — 매일의 습관과 할일을 가볍게 기록하는 앱">
 <meta name="theme-color" content="#007aff">
-<link rel="manifest" href='data:application/manifest+json,{"name":"습관 트래커","short_name":"습관트래커","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#007aff","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjMDA3YWZmJy8+PHRleHQgeD0nNTAnIHk9JzY4JyBmb250LXNpemU9JzUyJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBmaWxsPSd3aGl0ZSc+4pyTPC90ZXh0Pjwvc3ZnPg==","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<title>습관 트래커 v.5.6.0</title>
+<title>습관 트래커</title>
 <style>
   /* ===== Apple HIG redesign (v3.0.0) — tokens ===== */
   :root {
@@ -1284,7 +1286,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "5.8.0";
+  const VERSION = "5.8.1";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
