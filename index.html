@@ -1284,7 +1284,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "5.7.0";
+  const VERSION = "5.8.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -1352,7 +1352,7 @@
     tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
     plane: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
-    gear: '<path d="M10 2.5h4l.5 2a8 8 0 0 1 1.7.7L18 4.1l2.8 2.8-1.1 1.8a8 8 0 0 1 .7 1.7l2 .5v4l-2 .5a8 8 0 0 1-.7 1.7l1.1 1.8-2.8 2.8-1.8-1.1a8 8 0 0 1-1.7.7l-.5 2h-4l-.5-2a8 8 0 0 1-1.7-.7L6 21.7l-2.8-2.8 1.1-1.8a8 8 0 0 1-.7-1.7l-2-.5v-4l2-.5a8 8 0 0 1 .7-1.7L3.2 6.9 6 4.1l1.8 1.1a8 8 0 0 1 1.7-.7z" transform="translate(.6 .6) scale(.9)"/><circle cx="12" cy="12" r="3"/>',
+    gear: '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5.5 12.25 4.3 4.3L18.8 7.45"/>',
     done: '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/>',
@@ -3506,8 +3506,8 @@ ${base}
     if (syncBusy) { setTimeout(fbIncoming, 500); return; }
     syncPull(true);
   }
-  async function googleLogin() {
-    const say = m => { const st = document.getElementById("sync-status"); if (st) st.textContent = m; };
+  async function googleLogin(report) {
+    const say = report || (m => { const st = document.getElementById("sync-status"); if (st) st.textContent = m; });
     try {
       // 팝업이 막히지 않게, 불러와 둔 상태면 바로 열어요
       const fb = fbApi || await fbLoad();
@@ -3522,6 +3522,7 @@ ${base}
       syncCfg.lastErr = null; saveSyncCfg();
       await syncFirst();
       fbWatch();
+      return true;
     } catch (e) {
       const c = e && e.code;
       say(c === "auth/popup-blocked" ? "팝업이 막혔어요. 버튼을 한 번 더 눌러 주세요."
@@ -5204,7 +5205,7 @@ ${base}
     const foot = `<div class="note">삭제 버튼은 길게 누른 뒤 손을 떼면 실행돼요. 키보드에서는 두 번 눌러 확인해요.</div><div class="btns"><span class="spacer"></span><button class="primary" data-act="close">닫기</button></div>`;
     document.getElementById("modal-body").innerHTML = cur && settingsPage !== ""
       ? `<div class="sg-page"><div class="sg-head"><button type="button" class="ghost small" data-act="sback" aria-label="설정으로 돌아가기">‹ 설정</button><h2>${esc(cur.name)}</h2></div>${cur.b}${foot}</div>`
-      : `<div class="sg-page"><h2>${ICON.gear}설정</h2><div class="sg">${secs.map((x, i) => `<button type="button" class="sg-row" data-act="spage" data-p="${i}"><span class="sg-ic" style="background:${COL[i % COL.length]}">${x.ic}</span><span class="sg-t">${esc(x.name)}</span>${DET[x.name] ? `<small>${DET[x.name]}</small>` : ""}<svg class="sg-chev" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></button>`).join("")}</div>${foot}</div>`;
+      : `<div class="sg-page"><h2>설정</h2><div class="sg">${secs.map((x, i) => `<button type="button" class="sg-row" data-act="spage" data-p="${i}"><span class="sg-ic" style="background:${COL[i % COL.length]}">${x.ic}</span><span class="sg-t">${esc(x.name)}</span>${DET[x.name] ? `<small>${DET[x.name]}</small>` : ""}<svg class="sg-chev" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></button>`).join("")}</div>${foot}</div>`;
     renderSyncStatus();
   }
   document.addEventListener("click", e => {
@@ -6768,7 +6769,33 @@ ${base}
     try { done = !!localStorage.getItem(ONB_KEY); } catch (e) { tutMaybe(); return; }
     if (done) { tutMaybe(); return; }
     if (S.habits.length || S.tasks.length || S.rules.length) { try { localStorage.setItem(ONB_KEY, "1"); } catch (e) {} tutMaybe(); return; }
-    onbOpen();
+    if (fbAvailable() && !syncOn()) gateOpen(); else onbOpen();
+  }
+  function gateOpen() {
+    if (document.getElementById("gate")) return;
+    const ov = document.createElement("div"); ov.id = "gate"; ov.className = "overlay open"; ov.style.zIndex = "320";
+    const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+    ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gate-t"><h2 id="gate-t">계정으로 시작할까요?</h2>
+      <div class="note">Google로 로그인하면 기록이 저장되고, 다른 기기에서도 이어서 쓸 수 있어요. 쓰던 계정이 있으면 기록을 가져와요.</div>
+      ${inApp ? '<div class="note"><b>지금 앱 안의 브라우저라 로그인이 안 될 수 있어요.</b> 크롬이나 삼성 인터넷으로 열어 주세요.</div>' : ""}
+      <button type="button" class="primary wide" data-g="login">Google로 로그인</button>
+      <button type="button" class="ghost wide" data-g="skip" style="margin-top:8px">로그인 없이 시작</button>
+      <div class="note" id="gate-status" role="status"></div></div>`;
+    document.body.appendChild(ov); document.body.classList.add("modal-open");
+    fbLoad().catch(() => {});
+    ov.addEventListener("click", async e => {
+      const b = e.target.closest("[data-g]"); if (!b || b.disabled) return;
+      if (b.dataset.g === "skip") { ov.remove(); onbOpen(); return; }
+      b.disabled = true;
+      const st = document.getElementById("gate-status"); st.textContent = "로그인 창을 여는 중…";
+      const ok = await googleLogin(m => { st.textContent = m; });
+      b.disabled = false;
+      if (!ok) return;
+      if (syncCfg.lastErr) { st.textContent = "기록을 확인하지 못했어요: " + syncCfg.lastErr + " 다시 눌러 주세요."; return; }
+      ov.remove();
+      const has = S.habits.length || S.tasks.length || S.rules.length || S.workouts.length || Object.keys(S.notes).length;
+      if (has) onbClose(); else onbOpen();
+    });
   }
   function onbOpen() {
     onb = { step: 0, role: "", goals: [], busy: false, msg: "" };
@@ -6892,7 +6919,7 @@ ${base}
       art: tutHeatArt() },
     { t: "AI에게 물어보세요", d: "OpenAI 키를 연결하면 계획 짜기부터 할일 정리까지 알아서 해 줘요. 오늘의 한 줄은 주간 회고에 참고돼요. 키는 선택이에요.",
       art: '<div class="tut-col"><div class="tut-b u" style="--d:.5s">오늘 뭐부터 하면 좋을까?</div><div class="tut-b a" style="--d:1.4s">수학 숙제가 제일 급해요. 25분 타이머를 켜 둘게요 ⏱️</div></div>' },
-    { t: "어느 기기에서든 이어서", d: "동기화를 연결하면 1분마다 자동으로 맞춰져요. 휴대폰과 태블릿 어디서든 같은 기록이에요.",
+    { t: "어느 기기에서든 이어서", d: "Google로 로그인하면 바꾸는 대로 자동으로 맞춰져요. 휴대폰과 태블릿 어디서든 같은 기록이에요.",
       art: '<div class="tut-sync"><div class="tut-dev"><div class="tut-phone"><i class="a"></i><i></i><i></i><i></i></div><span>휴대폰</span></div><div class="tut-mid"><u></u><u style="animation-delay:.6s"></u><b>⟳</b></div><div class="tut-dev"><div class="tut-tab"><i></i><i class="a"></i><i></i><i class="a"></i></div><span>태블릿</span></div></div>' }
   ];
   let tutI = 0, tutDrag = null, tutTypeTimer = 0;
