@@ -186,6 +186,12 @@ const tests = {
     assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("right-pass-1"));
     assert.deepStrictEqual(errors, []); await ctx.close();
   },
+  async "태블릿: 압축해서 저장한 큰 기록(gz)도 보여 줘요"() {
+    const gz = require("zlib").gzipSync(JSON.stringify(sample())).toString("base64");
+    const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: { rev: 1, gz } } });
+    await page.waitForSelector("text=기말고사", { timeout: 5000 });
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
   async "태블릿: live 권한이 없고 날씨가 안 되고 기록이 비어도 화면이 나와요"() {
     const empty = { ...sample(), habits: [], tasks: [], extraClasses: [], ddays: [] };
     const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(empty) }, deny: [LIVE], weather: false });

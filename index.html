@@ -13,8 +13,6 @@
 <script>if (/[?&]tablet\b/.test(location.search)) { document.querySelector('link[rel="manifest"]').href = "tablet.webmanifest"; document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "습관 대시보드"; document.title = "습관 대시보드"; }</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>습관 트래커</title>
 <style>
   /* ===== Apple HIG redesign (v3.0.0) — tokens ===== */
@@ -64,7 +62,7 @@
   /* 콘텐츠 레이어: 일반 재질 (유리 아님) — 뒤의 색이 은은하게 비쳐요 */
   :root[data-theme="glass"] .panel, :root[data-theme="glass"] .card, :root[data-theme="glass"] .stat, :root[data-theme="glass"] .quick, :root[data-theme="glass"] .empty { background:var(--card); -webkit-backdrop-filter:blur(24px) saturate(170%); backdrop-filter:blur(24px) saturate(170%); box-shadow:var(--sh-1); }
   /* 컨트롤·내비게이션 레이어: Liquid Glass */
-  :root[data-theme="glass"] .tabs, :root[data-theme="glass"] #timerBar, :root[data-theme="glass"] .modal-x, :root[data-theme="glass"] .hedit-bar, :root[data-theme="glass"] .hctl button, :root[data-theme="glass"] .ai-page .ai-foot .qrow, :root[data-theme="glass"] .ai-model-menu, :root[data-theme="glass"] .fchip, :root[data-theme="glass"] .hbadge {
+  :root[data-theme="glass"] .tabs, :root[data-theme="glass"] #timerBar, :root[data-theme="glass"] .modal-x, :root[data-theme="glass"] .hedit-bar, :root[data-theme="glass"] .hctl button, :root[data-theme="glass"] .ai-page .ai-foot .qrow, :root[data-theme="glass"] .fchip, :root[data-theme="glass"] .hbadge {
     background:var(--lg-bg); -webkit-backdrop-filter:var(--lg-blur); backdrop-filter:var(--lg-blur); box-shadow:var(--lg-edge); }
   :root[data-theme="glass"] .tabs { border-radius:32px; padding:6px; }
   :root[data-theme="glass"] .tab-pill { background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.38)); box-shadow:inset 1.5px 1.5px 1px -.5px #fff, inset -1px -1px 1px -.5px rgba(255,255,255,.6), 0 3px 12px rgba(30,40,90,.16); }
@@ -73,9 +71,9 @@
   :root[data-theme="glass"] .fab { box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.6), 0 8px 24px color-mix(in srgb, var(--blue) 45%, transparent); }
   :root[data-theme="glass"] #toast { background:var(--toast); color:#fff; -webkit-backdrop-filter:var(--lg-blur); backdrop-filter:var(--lg-blur); box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.5), 0 10px 30px rgba(0,0,0,.25); }
   :root[data-theme="glass"] .sheet { background:linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.46)); -webkit-backdrop-filter:blur(30px) saturate(190%); backdrop-filter:blur(30px) saturate(190%); box-shadow:var(--lg-edge); }
-  :root[data-theme="glass"] .ai-model-menu { background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.36)); }
+  
   :root[data-theme="glass"] .ai-page .ai-head { background:transparent; box-shadow:none; }
-  :root[data-theme="glass"] .ai-mchip { color:var(--blue); }
+  
   @media (prefers-reduced-transparency: reduce) { :root[data-theme="glass"] { --card: #ffffff; } }
 
   :root[data-theme="dark"] {
@@ -179,15 +177,15 @@
   .mk.ok .ico { width:12px; height:12px; margin:0; stroke-width:3; }
   .mk.no { width:6px; height:6px; background:var(--chk); }
   .mk.now { border:1.5px solid var(--blue); width:16px; height:16px; }
-  .hm-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-  .hm-h { font-size:11px; color:var(--muted); text-align:center; padding-bottom:2px; }
+  
+  
   .hm { aspect-ratio:1; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:12px; background:var(--soft); color:var(--muted); animation:fade .6s var(--ease) both; font-variant-numeric:tabular-nums; }
   .hm.blank { background:transparent; }
   .hm.lv1 { background:rgba(52,199,89,.25); color:var(--ink); }
   .hm.lv2 { background:rgba(52,199,89,.5); color:var(--ink); }
   .hm.lv3 { background:rgba(52,199,89,.8); color:#fff; }
   .hm.lv4 { background:var(--green); color:#fff; font-weight:600; }
-  .hm-today { outline:2px solid var(--blue); outline-offset:1px; }
+  
 
   /* ----- lists ----- */
   .sec { margin-bottom:16px; }
@@ -340,7 +338,7 @@
   .tm-c.tm-ok { background:rgba(52,199,89,.16); color:var(--green); }
 
   /* ----- AI ----- */
-  .ai-status { font-size:14px; font-weight:600; margin-bottom:6px; }
+  
   .ai-results { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
   .ai-res { display:flex; align-items:flex-start; gap:8px; padding:9px 12px; border-radius:var(--r-sm); font-size:14px; line-height:1.45; background:var(--card); }
   .ai-res .ico { width:15px; height:15px; margin:2px 0 0; flex:0 0 15px; }
@@ -572,7 +570,7 @@
   .hctl { position:absolute; z-index:5; top:-8px; right:-4px; display:flex; gap:6px; }
   .hctl button { min-width:30px; height:28px; padding:0 8px; border:none; border-radius:14px; font-size:14px; font-weight:600; color:var(--ink); background:var(--mat); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 2px 8px rgba(0,0,0,.2); cursor:pointer; font-family:inherit; transition:transform .35s var(--spring); }
   .hctl button:active { transform:scale(.88); }
-  .cm-btn { float:right; margin-top:-4px; } .cm-row { position:absolute; top:10px; right:12px; z-index:2; } .rings-panel { position:relative; }
+  .cm-btn { float:right; margin-top:-4px; }  .rings-panel { position:relative; }
   .dt-wrap { overflow-x:auto; } .dt { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
   .dt th, .dt td { padding:8px 6px; text-align:center; border-top:.5px solid var(--line); }
   .dt thead th { border-top:none; color:var(--muted); font-weight:600; font-size:12px; } .dt tbody th { text-align:left; font-weight:600; }
@@ -645,7 +643,7 @@
   .ai-head { flex:none; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px; text-align:center; background:var(--bg1); box-shadow:0 .5px 0 var(--line); }
   .ai-head .panel-title { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; margin:0; min-height:34px; font-size:17px; font-weight:600; letter-spacing:-.022em; }
   .ai-h-r { justify-self:end; display:flex; }
-  .ai-head .ai-status { margin:0; font-size:12px; font-weight:500; color:var(--muted); }
+  
   .ai-note { margin:10px 16px 0 !important; flex:none; }
   .ai-page .chat { padding:18px max(16px, calc((100% - 720px) / 2)) 12px; gap:18px; scroll-behavior:smooth; }
   .ai-page .msg { font-size:16px; line-height:1.6; letter-spacing:-.011em; }
@@ -667,32 +665,32 @@
   .ai-page .ai-send svg { width:19px; height:19px; margin:0 !important; display:block; }
   .ai-hint { max-width:720px; margin:7px auto 0; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.4; }
   /* ===== v5.0.2: 입력 바 — 모델 칩 · 초컴팩트 바 → 확장 (Apple 스프링) ===== */
-  .ai-mchip { flex:none; display:none; align-items:center; gap:2px; border:none; background:none; padding:2px 6px 2px 2px; font:inherit; font-size:13px; font-weight:700; letter-spacing:-.01em; color:var(--blue); cursor:pointer; border-radius:999px; }
-  .ai-mchip svg { width:12px; height:12px; margin:0 !important; display:block; transition:transform .45s var(--spring); }
-  .ai-mchip.open svg { transform:rotate(180deg); }
+  
+  
+  
   /* 기본(확장) 상태: 모델 칩이 보이고 바가 넓어요 */
   .ai-page .ai-foot .qrow { padding-left:10px; }
-  .ai-page .ai-foot .qrow .ai-mchip { display:inline-flex; }
+  
   /* 초컴팩트(thin): 값이 비어 있을 땐 칩을 감추고 바를 좁게 — 포커스하면 스프링으로 확장 */
   .ai-foot.thin .qrow { padding-left:18px; }
-  .ai-foot.thin .qrow .ai-mchip { display:none; }
+  
   .ai-foot .qrow { transition:padding .45s var(--spring), border-radius .45s var(--spring); }
   .ai-foot.thin .qrow { border-radius:22px; }
   .ai-foot.thin .qrow input { transition:font-size .45s var(--spring), padding .45s var(--spring); }
   .ai-foot.thin .qrow input { font-size:15px; }
   .ai-foot:not(.thin) .qrow input { font-size:16px; }
-  .ai-foot.thin.expanding .qrow .ai-mchip { display:inline-flex; animation:chipIn .5s var(--spring) both; }
+  
   @keyframes chipIn { from { opacity:0; transform:translateX(-8px) scale(.6); } to { opacity:1; transform:none; } }
-  @media (prefers-reduced-motion: reduce) { .ai-foot .qrow, .ai-foot.thin .qrow input, .ai-mchip svg { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+  @media (prefers-reduced-motion: reduce) { .ai-foot .qrow, .ai-foot.thin .qrow input { transition-duration:.01ms !important; animation-duration:.01ms !important; } }
   /* v5.0.0: 채팅 헤더의 모델 선택 메뉴 · 대화 목록 */
   /* v5.0.3: 모델 메뉴는 입력 바 바로 위에 떠요 (헤더 아래가 아니라). */
-  .ai-model-menu { display:flex; flex-direction:column; gap:4px; padding:8px 12px; margin:0 auto 8px; max-width:720px; width:calc(100% - 24px); border-radius:18px; background:var(--card); box-shadow:var(--sh-2), inset 0 0 0 .5px var(--line); transform-origin:bottom center; animation:menuUp .45s var(--spring) both; }
+  
   @keyframes menuUp { from { opacity:0; transform:translateY(10px) scale(.96); } to { opacity:1; transform:none; } }
-  .ai-model-opt { display:flex; align-items:center; justify-content:space-between; gap:8px; border:none; background:none; padding:10px 6px; font:inherit; font-size:14.5px; color:var(--ink); cursor:pointer; text-align:left; border-radius:10px; overflow-wrap:anywhere; }
-  .ai-model-opt:active { background:var(--blue-soft); }
-  .ai-model-opt.on { color:var(--blue); font-weight:700; }
-  .ai-model-opt.on::after { content:"✓"; font-weight:800; }
-  .ai-model-opt[disabled] { opacity:.4; }
+  
+  
+  
+  
+  
   .ai-sess-list { display:flex; flex-direction:column; gap:2px; max-height:44vh; overflow-y:auto; margin:4px 16px 0; padding:6px; border-radius:16px; background:var(--card); box-shadow:var(--sh-1); }
   .ai-sess-row { display:flex; align-items:center; gap:8px; width:100%; border:none; background:none; padding:4px 4px 4px 10px; border-radius:10px; font:inherit; color:var(--ink); cursor:pointer; text-align:left; }
   .ai-sess-row:active { background:var(--blue-soft); }
@@ -868,7 +866,7 @@
   .heatmap i.blank { background:transparent; }
   .heat-legend { display:flex; align-items:center; justify-content:flex-end; gap:5px; font-size:11px; color:var(--muted); }
   .heat-legend i { width:11px; height:11px; border-radius:3px; }
-  .heat-months { display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); padding:0 1px; }
+  
 
   /* 마일스톤 배지 */
   .badge-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0 4px; }
@@ -901,7 +899,7 @@
   .freeze-day b .ico { width:14px; height:14px; margin:0; }
   .freeze-day:active { transform:scale(.985); }
   .rest-tag { display:inline-flex; align-items:center; gap:4px; color:var(--blue); font-weight:600; }
-  .habit-note { font-size:12px; color:var(--muted); }
+  
   .archive-row .rule { opacity:.82; }
   .subnote { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45; }
   .habit-rail { margin: 2px 0 12px; padding: 12px; border-radius: 18px; background: var(--card); box-shadow: var(--sh-1); }
@@ -915,7 +913,7 @@
   .hr-check { width:24px; height:24px; flex:none; border-radius:50%; border:2px solid var(--chk); background:transparent; color:transparent; display:grid; place-items:center; cursor:pointer; padding:0; }
   .hr-check.on { color:#fff; background:var(--green); border-color:var(--green); }
   .hr-check .ico { width:14px; height:14px; margin:0; }
-  .hr-num { font-size:12px; font-weight:700; color:var(--blue); font-variant-numeric:tabular-nums; }
+  
   .habit-details { margin-top:14px; border-radius:16px; background:var(--card); box-shadow:var(--sh-1); padding:4px 12px 10px; }
   .habit-details > summary { cursor:pointer; padding:10px 0; font-size:13px; font-weight:600; color:var(--ink2); list-style:none; }
   .habit-details > summary::-webkit-details-marker { display:none; }
@@ -940,14 +938,14 @@
   .tut-mid u { top:50%; left:50%; }
 
   /* ===== v5.1.0: 모델 메뉴 — 칩에서 스프링으로 펼쳐지는 팝오버 ===== */
-  .ai-model-menu { transform-origin:bottom left; width:min(280px, calc(100% - 24px)); margin:0 auto 8px max(12px, calc((100% - 720px)/2 + 12px)); padding:6px; gap:2px; border-radius:20px; animation:menuPop .42s var(--spring) both; }
+  
   @keyframes menuPop { from { opacity:0; transform:translateY(14px) scale(.86); filter:blur(4px); } to { opacity:1; transform:none; filter:none; } }
-  .ai-model-opt { padding:11px 12px; animation:optIn .4s var(--spring) both; animation-delay:calc(var(--i,0) * 35ms + 60ms); transition:background .2s var(--ease), transform .3s var(--spring); }
-  .ai-model-opt:active { transform:scale(.97); }
+  
+  
   @keyframes optIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-  .ai-model-opt.on::after { display:inline-block; animation:tickPop .45s var(--spring) both; }
+  
   @keyframes tickPop { from { transform:scale(0); } to { transform:scale(1); } }
-  @media (prefers-reduced-motion: reduce) { .ai-model-menu, .ai-model-opt, .ai-model-opt.on::after { animation-duration:.01ms !important; animation-delay:0s !important; } }
+  
 
   .hedit .htile.dragging { animation:none !important; transition:none; z-index:60; }
   .hedit .htile { transition:opacity .2s; } .htile.droptarget { outline:2.5px solid var(--blue); outline-offset:4px; border-radius:var(--r-lg); }
@@ -975,7 +973,7 @@
   .pl-row.drop-b, .pl-row.drop-a { transition:box-shadow .2s var(--ease); }
   @media (prefers-reduced-motion: reduce) { .pl-row.pressing, .pl-row.lifting { scale:1; } }
   /* 리퀴드 글래스: 메뉴 바는 더 불투명하게 — 뒤 내용이 비쳐도 글자가 또렷해요 */
-  :root[data-theme="glass"] .tabs, :root[data-theme="glass"] .ai-page .ai-foot .qrow, :root[data-theme="glass"] .hedit-bar, :root[data-theme="glass"] #timerBar, :root[data-theme="glass"] .ai-model-menu {
+  :root[data-theme="glass"] .tabs, :root[data-theme="glass"] .ai-page .ai-foot .qrow, :root[data-theme="glass"] .hedit-bar, :root[data-theme="glass"] #timerBar {
     background:linear-gradient(135deg, rgba(255,255,255,.88), rgba(248,250,255,.76)); -webkit-backdrop-filter:blur(34px) saturate(200%); backdrop-filter:blur(34px) saturate(200%); }
   :root[data-theme="glass"] .fchip, :root[data-theme="glass"] .hctl button { background:linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.62)); }
   :root[data-theme="glass"] .fchip.on { background:var(--blue); }
@@ -984,16 +982,16 @@
   .habit-rail .num { width:4.2em; }
   .week .day { border:0; background:none; color:inherit; font:inherit; padding:3px; }
   .week .day:disabled { opacity:.72; }
-  .ai-page .ai-model-menu { max-height:min(42vh, 18rem); overflow:auto; }
-  .model-choices { max-height:12rem; overflow:auto; }
-  .model-choice { display:flex; align-items:center; gap:8px; margin:6px 0; }
-  .model-choice input { width:auto; margin:0; }
+  
+  
+  
+  
   .ai-page .ai-foot .qrow { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
   .ai-page .ai-foot .qrow textarea { grid-column:1 / -1; grid-row:1; margin:0; min-height:5em; max-height:28vh;
     background:transparent; border:0; box-shadow:none; padding:9px; resize:none; font:inherit; color:var(--ink);
     transition:min-height .35s var(--spring); }
   .ai-page .ai-foot .qrow textarea:focus, .ai-page .ai-foot .qrow textarea:focus-visible { outline:none; box-shadow:none; }   /* 입력 중 파란 테두리 없이 커서만 */
-  .ai-page .ai-foot .ai-mchip { grid-column:2; justify-self:start; }
+  
   .ai-page .ai-foot .ai-records { grid-column:1; grid-row:2; }
   .ai-records[aria-pressed="true"] { color:var(--accent); font-weight:bold; }
   .ai-page .ai-foot .ai-send { grid-column:3; justify-self:end; }
@@ -1008,19 +1006,17 @@
     }
     body[data-tab="ai"]:not(.kb-open) .ai-foot { padding-bottom:4px; }
   }
-  .ai-mchip { min-width:0; max-width:100%; }
+  
   .ai-h-t { min-width:0; overflow-wrap:anywhere; }
-  .ai-mchip span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ai-mchip svg { flex:none; }
-  .ai-model-menu { position:absolute; z-index:4; bottom:calc(100% + 6px); margin:0;
-    transform-origin:var(--menu-origin, 24px) 100%; max-height:min(40vh, 18rem); }
-  .ai-model-opt[hidden] { display:none; }
+  
+  
+  
+  
   .model-search { display:flex; align-items:center; gap:0; }
   .model-search.expanded { gap:6px; }
-  .model-search-field { display:grid; overflow:hidden; grid-template-columns:0fr; flex:1; opacity:0;
-    transition:grid-template-columns .4s var(--spring), opacity .22s ease; }
-  .model-search.expanded .model-search-field { grid-template-columns:1fr; opacity:1; }
-  .model-search-field input { width:100%; min-width:0; margin:0; padding:5px 8px; }
+  
+  
+  
   .tab-pill { transition:transform .46s var(--spring), width .46s var(--spring), height .46s var(--spring); }
   .glide-group { display:inline-flex; width:max-content; max-width:100%; position:relative;
     align-items:center; gap:3px; padding:4px; border-radius:999px; background:var(--soft); }
@@ -1059,7 +1055,7 @@
   @media (max-width:480px) { .workout-content > .two { grid-template-columns:minmax(0,1fr); } }
   @media (min-width:1024px) { .workout-content > .stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
   @media (prefers-reduced-motion: reduce) {
-    .tab-pill, .model-search-field { transition:none; }
+    .tab-pill { transition:none; }
     #list.enter, #list.enter > *, .overlay.open .sheet, .overlay.closing .sheet { animation-duration:.01ms !important; }
     .ai-page .chat { scroll-behavior:auto; }
   }
@@ -1324,7 +1320,6 @@
   // v6.0.0: 태블릿 대시보드 (보기 전용). 주소에 ?tablet 을 붙이거나 설정에서 켜요
   const DASH = /[?&]tablet\b/.test(location.search);
   let dashLive = { man: {}, skip: null };   // 태블릿이 폰에서 받은 시간표 배치
-  const QUICK_KEY = "habit-tracker-openai-quick-models";
   const OLD_KEYS = ["habit-tracker-v3", "habit-tracker-v2"];
   const DAYS = ["일","월","화","수","목","금","토"];
   const PRI = {
@@ -1457,13 +1452,8 @@
     openai: { name: "OpenAI", defaultModel: "gpt-5-mini", hint: "발급: platform.openai.com/api-keys" }
   };
   // v5.0.0: 모델 별칭 — 화면에는 짧은 이름으로 보여요
-  const MODEL_ALIASES = {
-    "gpt-5": "Pro", "gpt-5-mini": "Mini", "gpt-5-nano": "Nano", "gpt-4.1": "4.1"
-  };
-  function modelAlias(id) {
-    const a = MODEL_ALIASES[String(id || "").toLowerCase()];
-    return a ? a + " · " + id : String(id || "");
-  }
+  
+  
 
   // ---------- 저장/불러오기 ----------
   function loadRaw() {
@@ -2216,17 +2206,8 @@
     const pc = p => Math.round(p.v / tot * 100);
     return `<div class="pb" role="img" aria-label="${esc(parts.map(p => p.n + " " + pc(p) + "%").join(", "))}">${parts.map(p => `<i style="flex:${p.v};background:${p.c}"></i>`).join("")}</div><div class="pb-l">${parts.map(p => `<div><span><i style="background:${p.c}"></i>${esc(p.n)}</span><b>${esc(fmt(p.v))}</b><em>${pc(p)}%</em></div>`).join("")}</div>`;
   }
-  function dayBars(cols, valFn, fmt, maxV) {
-    const t = today(), tk0 = key(t), days = weekDates(t).map(d => ({ d, k: key(d), v: valFn(d, key(d)) }));
-    const sum = v => v.reduce((a, b) => a + b, 0), max = maxV || Math.max(1, ...days.map(x => sum(x.v)));
-    const bars = days.map(x => { const tot = sum(x.v);
-      return `<div class="db-col${x.k === tk0 ? " today" : ""}"><div class="db-v">${tot ? esc(fmt(tot)) : ""}</div><div class="db-area"><div class="db-bar" style="height:${Math.min(100, tot / max * 100)}%">${x.v.map((v, i) => v > 0 ? `<i style="flex:${v};background:${cols[i].c}"></i>` : "").join("")}</div></div><div class="db-d">${DAYS[x.d.getDay()]}</div></div>`; }).join("");
-    return `<div class="db">${bars}</div>${cols.length > 1 ? `<div class="db-leg">${cols.map(o => `<span><i style="background:${o.c}"></i>${esc(o.n)}</span>`).join("")}</div>` : ""}`;
-  }
-  function dayTable(heads, rowFn) {
-    const t = today();
-    return `<div class="dt-wrap"><table class="dt"><thead><tr><th></th>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${weekDates(t).map(d => `<tr class="${key(d) === key(t) ? "today" : ""}"><th>${DAYS[d.getDay()]}</th>${rowFn(d, key(d)).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  }
+  
+  
   function openDdayForm(id) {
     const item = ddays.find(d => d.id === id);
     modalKind = "dday"; fs = { id: item?.id || null };
@@ -2320,12 +2301,7 @@
         <rect class="bar" style="animation-delay:${i * 60 + 360}ms" x="${x0 + 14}" y="${base - th}" width="12" height="${th}" rx="4" fill="#007aff"/>
         <text x="${x0 + 13}" y="160" text-anchor="middle" font-size="12" style="fill:var(${isToday ? "--ink" : "--muted"})" font-weight="${isToday ? 800 : 400}">${DAYS[wd[i].getDay()]}</text>`;
     }).join("");
-    const weekChart = `<svg viewBox="0 0 ${W} 170" style="width:100%">
-      <line x1="0" y1="${base}" x2="${W}" y2="${base}" style="stroke:var(--line)"/>${bars}</svg>
-      <div class="legend" style="display:flex;gap:14px">
-        <div><span class="dot" style="background:#34c759"></span>습관 완료</div>
-        <div><span class="dot" style="background:#007aff"></span>할일 완료</div>
-      </div>`;
+    
 
     // 습관 주간 표
     const head = wd.map(d => `<th class="${key(d) === tk ? "tday" : ""}">${DAYS[d.getDay()]}</th>`).join("");
@@ -2391,9 +2367,7 @@
   }
 
   // ---------- AI 허브 (모든 AI 기능을 한 곳에서) ----------
-  const FALLBACK_MODELS = {
-    openai: Object.keys(MODEL_ALIASES)
-  };
+  
   // ===== v5.0.0: 대화 세션 보관 (ChatGPT 스타일) =====
   // 대화 하나하나를 세션으로 localStorage에 쌓고, 앱을 새로 열면(세션스토리지에 시작 표시가 없으면)
   // 마지막 대화를 이어 보지 않고 새 대화로 시작해요. '새 대화'를 누르면 새 세션이 만들어져요.
@@ -2508,12 +2482,7 @@
   let openAIKey = (() => { try { return localStorage.getItem("habit-tracker-openai-key") || ""; } catch (e) { return ""; } })();
   function getKey() { return openAIKey; }
   function getModel() { return "gpt-6-luna"; }
-  function getModelList(p) {
-    try {
-      const a = JSON.parse(localStorage.getItem(modelCacheKey(p)) || "[]");
-      return Array.isArray(a) ? a.filter(m => m && typeof m.id === "string") : [];
-    } catch (e) { return []; }
-  }
+  
 
   function checkStatus(p, res) {
     if (res.ok) return;
@@ -3216,7 +3185,7 @@ ${base}
       const old = activeChatSession();
       if (old && old.msgs && old.msgs.length) chatSessPut(old);   // 지금까지의 대화는 보관
       const sess = newChatSession();
-      aiState.msgs = []; aiState.out = null; aiState.q = ""; aiState.modelMenu = false; aiState.sessMenu = false;
+      aiState.msgs = []; aiState.out = null; aiState.q = ""; aiState.sessMenu = false;
       render();
       return;
     }
@@ -3237,19 +3206,11 @@ ${base}
       else { input.value = ""; input.dispatchEvent(new Event("input", { bubbles:true })); }
       return;
     }
-    if (a === "ai-model-menu") { aiState.modelMenu = !aiState.modelMenu; aiState.sessMenu = false; render(); return; }
-    if (a === "ai-model-quick") { setModelQuick(el.dataset.m); aiState.modelMenu = false; render(); return; }
-    if (a === "ai-model-more") {
-      aiState.modelMenu = false; aiState.openConn = true;
-      render(); showSettings();
-      document.querySelector("#modal-body .sg-row")?.click();
-      return;
-    }
-    if (a === "ai-sess") { aiState.sessMenu = !aiState.sessMenu; aiState.modelMenu = false; render(); return; }
+    if (a === "ai-sess") { aiState.sessMenu = !aiState.sessMenu; render(); return; }
     if (a === "ai-sess-open") {
       const sess = chatSessGet(el.dataset.s); if (!sess) return;
       try { localStorage.setItem(CHAT_ACTIVE_KEY, sess.id); localStorage.removeItem(CHAT_FRESH_KEY); } catch (e) {}
-      aiState.msgs = sess.msgs.map(cleanMsg); aiState.out = null; aiState.sessMenu = false; aiState.modelMenu = false;
+      aiState.msgs = sess.msgs.map(cleanMsg); aiState.out = null; aiState.sessMenu = false;
       render(); return;
     }
     if (a === "ai-sess-del") {  // 안쪽 × 버튼 — 여기서 끝내요 (row 열기로 번지지 않게)
@@ -3338,17 +3299,9 @@ ${base}
   // v5.0.0: 인사 문구가 바뀌었을 때 바로 화면에 반영되게 — render에서도 갱신하도록 훅
   function refreshGreetNow() { const g = document.getElementById("greet"); if (g) g.textContent = headTitle(); }
   // v5.0.0: 채팅에서 바로 고르는 모델 목록 — 별칭으로 보여요
-  function quickModels() {
-    const list = lsJSON(QUICK_KEY, null);
-    return Array.isArray(list) ? list.filter(id => typeof id === "string") : FALLBACK_MODELS.openai;
-  }
-  function modelName(id) { return String(id || PROVIDERS.openai.defaultModel); }
-  function setModelQuick(id) {
-    try { localStorage.setItem(modelStore("openai"), id); } catch (e) {}
-    aiState.modelMsg = "";
-    saveChat();
-    render();
-  }
+  
+  
+  
   function renderAI() {
     const prov = getProvider(), hasKey = !!getKey(prov);
     const cur = getModel(prov);
@@ -3387,7 +3340,7 @@ ${base}
         ${note ? `<div class="note ai-note">${note}</div>` : ""}
         <div class="chat" id="aiChat">${msgs.length ? body : empty}</div>
         <div class="ai-composer">
-        <div class="ai-foot${aiState.q || aiState.modelMenu || (document.activeElement && document.activeElement.id === "ai-q") ? "" : " thin"}"><div class="qrow">
+        <div class="ai-foot${aiState.q || (document.activeElement && document.activeElement.id === "ai-q") ? "" : " thin"}"><div class="qrow">
           <textarea id="ai-q" rows="1" maxlength="2000" aria-label="메시지" placeholder="${msgs.length ? "이어서 물어보세요" : "메시지 보내기"}" autocomplete="off" enterkeyhint="send">${esc(aiState.q)}</textarea><button class="primary small ai-send" data-act="${aiState.busy ? "ai-stop" : "ai-ask"}" aria-label="${aiState.busy ? "멈추기" : "보내기"}">${aiState.busy ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>' : send}</button></div>
         <div class="ai-hint">${S.settings.aiAct ? "기록 관련 요청에는 앱 기록이 OpenAI로 전송돼요." : "질문에 따라 기록과 최근 대화가 OpenAI에 전달돼요."}</div></div>
       </div>`;
@@ -3539,22 +3492,33 @@ ${base}
     if (e && e.code === "unavailable") return new Error("인터넷에 연결되면 다시 맞춰요");
     return e;
   }
+  const PACK_OVER = 500000;
+  async function gzip(text) {
+    const buf = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+    let bin = ""; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+  function gunzip(b64) {
+    return new Response(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  }
   async function fbRead() {
     try {
       const { fb, ref } = await fbDoc(), snap = await fb.F.getDocFromServer(ref);
       if (!snap.exists()) return { rev: 0, data: null };
       const v = snap.data();
-      return { rev: v.rev, savedAt: v.savedAt, deviceId: v.deviceId, data: JSON.parse(v.json) };
+      return { rev: v.rev, savedAt: v.savedAt, deviceId: v.deviceId, data: JSON.parse(v.gz ? await gunzip(v.gz) : v.json) };
     } catch (e) { throw fbError(e); }
   }
   async function fbWrite(payload) {
     try {
       const { fb, ref } = await fbDoc(), json = JSON.stringify(payload.data);
-      if (new Blob([json]).size > 1000000) throw new Error("기록이 너무 커서 올리지 못했어요 (1MB 제한)");
+      // 작을 때는 그대로(예전 버전도 읽을 수 있게), 커지면 압축해서 1MB 제한을 피해요
+      const body = new Blob([json]).size > PACK_OVER && window.CompressionStream ? { gz: await gzip(json) } : { json };
+      if (new Blob([body.gz || body.json]).size > 1000000) throw new Error("기록이 너무 커서 올리지 못했어요 (1MB 제한)");
       await fb.F.runTransaction(fb.db, async tx => {
         const snap = await tx.get(ref);
         if (snap.exists() && snap.data().rev >= payload.rev) throw new Error("다른 기기가 먼저 저장했어요. 곧 다시 맞춰요");
-        tx.set(ref, { rev: payload.rev, savedAt: payload.savedAt, deviceId: payload.deviceId, version: payload.version, json });
+        tx.set(ref, { rev: payload.rev, savedAt: payload.savedAt, deviceId: payload.deviceId, version: payload.version, ...body });
       });
       return payload;
     } catch (e) { throw fbError(e); }
@@ -3942,7 +3906,7 @@ ${base}
   window.addEventListener("appinstalled", () => { installEvt = null; installClose(); toast("설치했어요. 홈 화면에서 열어 보세요"); });
   if (isIOS() && !DASH) setTimeout(installSheet, 600);
   function syncStartup() {
-    if (fbAvailable()) fbLoad().then(() => { if (isGoogle() && !fbUnsub) fbWatch(); }).catch(() => {});
+    if (fbAvailable() && isGoogle() && syncOn()) fbLoad().then(() => { if (!fbUnsub) fbWatch(); }).catch(() => {});
     if (!syncOn()) return;
     if (Date.now() - syncLastPull > 15000) {
       if (localChangesPending()) syncPush(true); else syncPull(true);
@@ -3965,31 +3929,15 @@ ${base}
     const list = document;
     // v5.0.2: 모델 메뉴·세션 목록이 열려 있을 때 바깥을 누르면 닫아요 (iOS 풀다운과 같은 느낌).
     document.addEventListener("pointerdown", e => {
-      if (!aiState.modelMenu && !aiState.sessMenu) return;
-      if (e.target.closest && e.target.closest('.ai-model-menu,[data-act="ai-model-menu"],[data-act="ai-model-quick"],[data-act="ai-model-more"],[data-act="ai-sess"],.ai-sess-list,[data-act^="ai-sess-"]')) return;
-      aiState.modelMenu = false; aiState.sessMenu = false; render();
+      if (!aiState.sessMenu) return;
+      if (e.target.closest && e.target.closest('[data-act="ai-sess"],.ai-sess-list,[data-act^="ai-sess-"]')) return;
+      aiState.sessMenu = false; render();
     }, true);
     list.addEventListener("change", e => { if (e.target.id && e.target.id.startsWith("ai-")) aiState.dirty = true; }, true);
     list.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (el && el.dataset.act.startsWith("ai-")) aiClick(el.dataset.act, el); });
     // v5.0.1: 위 한 줄이 모든 ai-* 액션(모델 메뉴 포함)을 이미 처리해요.
     // 예전에 중복 등록된 둘째 리스너는 한 번의 터치를 두 번 처리해 메뉴가 열렸다 곧바로
     // 닫히게 만들었어요 — 제거했어요.
-    list.addEventListener("change", e => {
-      const el = e.target, id = el.id;
-      if (el.dataset.quickModel) {
-        const ids = new Set(quickModels());
-        if (el.checked) ids.add(el.dataset.quickModel); else ids.delete(el.dataset.quickModel);
-        lsPut(QUICK_KEY, [...ids]);
-        return;
-      }
-      if (id === "ai-model" || id === "ai-model-text") {
-        const v = el.value.trim();
-        if (v) {
-          try { localStorage.setItem(modelStore(getProvider()), v); } catch (x) {}
-          aiState.modelMsg = "모델을 저장했어요."; aiState.openConn = true; render();
-        }
-      }
-    });
     list.addEventListener("keydown", e => {
       if (e.target.id === "ai-q" && e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault(); aiState.q = e.target.value; aiClick("ai-ask", e.target);
@@ -3997,12 +3945,6 @@ ${base}
     });
     list.addEventListener("input", e => {
       if (e.target.id === "ai-q") aiState.q = e.target.value;
-      if (e.target.id === "ai-model-search") {
-        const query = e.target.value.trim().toLowerCase();
-        e.target.closest(".ai-model-menu").querySelectorAll("[data-m]").forEach(button => {
-          button.hidden = !`${button.dataset.m} ${button.textContent}`.toLowerCase().includes(query);
-        });
-      }
     });
     // v5.0.3: 바를 탭해 커서가 생기는 순간 바가 확장되며 모델 칩이 함께 나타나요.
     list.addEventListener("focusin", e => {
@@ -4022,13 +3964,10 @@ ${base}
     // 내용이 비어 있고 포커스를 잃으면 다시 초컴팩트로 접혀요.
     list.addEventListener("focusout", e => {
       if (e.target.id !== "ai-q") return;
-      if (aiState.q || aiState.modelMenu) return;
-      if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".ai-mchip,.ai-model-menu")) return;
+      if (aiState.q) return;
       const foot = document.querySelector("#list .ai-foot");
       if (foot) { foot.classList.remove("expanding"); foot.classList.add("thin"); }
     });
-    // v5.1.0: 칩·메뉴를 누를 때 입력창이 포커스를 잃어 바가 접히며 칩이 사라지던 문제 — 포커스를 그대로 둬요
-    document.addEventListener("mousedown", e => { if (e.target.closest && e.target.closest(".ai-mchip,.ai-model-opt")) e.preventDefault(); }, true);
     list.addEventListener("toggle", e => { if (e.target.id === "ai-conn-d") aiState.openConn = e.target.open; }, true);
     let last = 0;
     const warn = () => {
@@ -4387,15 +4326,6 @@ ${base}
       }
       motionPositions.set(group.className, next);
     });
-    const menu = document.getElementById("ai-model-menu");
-    if (menu) {
-      const chip = document.querySelector(".ai-mchip");
-      const frame = menu.offsetParent;
-      const anchor = chip.getBoundingClientRect(), bounds = frame.getBoundingClientRect();
-      const left = Math.max(12, Math.min(anchor.left - bounds.left, frame.clientWidth - menu.offsetWidth - 12));
-      menu.style.left = `${left}px`;
-      menu.style.setProperty("--menu-origin", `${anchor.left - bounds.left + anchor.width / 2 - left}px`);
-    }
   }
   function render() {
     if (DASH) return;   // 태블릿은 dashRender 만 써요
@@ -4459,7 +4389,7 @@ ${base}
         const t = document.createElement("div"); t.innerHTML = renderAI();
         // v5.0.2: 부분 갱신은 헤더·채팅만 바꾸기 때문에, 닫힌 메뉴(모델·세션)가
         // 이전 DOM에 그대로 남아 있었어요. 렌더 결과에 없는 팝업은 여기서 치워요.
-        list.querySelectorAll(".ai-model-menu,.ai-sess-list").forEach(n => n.remove());
+        list.querySelectorAll(".ai-sess-list").forEach(n => n.remove());
         const title = list.querySelector(".panel-title"), nextTitle = t.querySelector(".panel-title");
         if (title.innerHTML !== nextTitle.innerHTML) title.innerHTML = nextTitle.innerHTML;
         const chat = list.querySelector(".chat"), nextChat = t.querySelector(".chat");
@@ -4468,12 +4398,6 @@ ${base}
         while (chat.children[index]?.isEqualNode(nextChat.children[index]) && index < nextChat.children.length) index++;
         while (chat.children.length > index) chat.lastElementChild.remove();
         chat.append(...Array.from(nextChat.children).slice(index));
-        const chip = list.querySelector(".ai-mchip"), nextChip = t.querySelector(".ai-mchip");
-        if (chip && nextChip) {
-          chip.innerHTML = nextChip.innerHTML; chip.title = nextChip.title;
-          chip.setAttribute("aria-label", nextChip.getAttribute("aria-label"));
-          chip.setAttribute("aria-expanded", "false"); chip.classList.remove("open");
-        }
         const sb = list.querySelector(".ai-send"), nb = t.querySelector(".ai-send"); if (sb && nb && sb.outerHTML !== nb.outerHTML) sb.replaceWith(nb);
         const note = list.querySelector(".ai-note"), nextNote = t.querySelector(".ai-note");
         if (note && !nextNote) note.remove();
@@ -4611,7 +4535,7 @@ ${base}
     const b = e.target.closest("[data-tab]"); if (!b) return;
     const nt = b.dataset.tab === "habit" ? "task" : b.dataset.tab;
     if (nt === tab) return;                      // 같은 탭을 다시 누르면 그대로 둬요 (타이핑 중인 내용 보호)
-    if (nt !== "ai") { aiState.modelMenu = false; aiState.sessMenu = false; }   // v5.0.2: 탭을 떠나면 연 팝업을 닫아요
+    if (nt !== "ai") { aiState.sessMenu = false; }   // v5.0.2: 탭을 떠나면 연 팝업을 닫아요
     if (tab === "ai") aiLeaveNotice();           // AI 화면을 벗어날 때 되돌릴 변경 알림
     tab = nt; animateNext = true; render();
   });
@@ -5254,24 +5178,11 @@ ${base}
         <button class="danger small" data-act="rdel" data-id="${r.id}">삭제</button>
       </div>`).join("") : '<div class="note">등록된 반복 숙제가 없어요. 할일 추가 시 "반복 숙제로 만들기"를 선택하면 생겨요.</div>';
 
-    const archived = S.habits.filter(h => h.archived);
-    const archivedHtml = archived.length ? archived.map(h => `<div class="srow archive-row">
-        <div class="rule"><span class="dot" style="background:${catColor(h.category)}"></span> ${esc(h.name)}
-          <small>${catName(h.category)}${h.archivedAt ? " · " + h.archivedAt + " 보관" : ""}</small></div>
-        <button class="ghost small" data-act="unarchive" data-id="${h.id}">꺼내기</button>
-      </div>`).join("") : '<div class="note">보관된 습관이 없어요. 습관 편집 화면에서 보관할 수 있어요.</div>';
+    
+    
     const bst = badgeStats(), bgot = earnedBadges(bst);
-    const badgeMini = bgot.length
-      ? bgot.slice(-8).map(b => `<span class="badge-pill">${b.e} ${esc(b.n)}</span>`).join("")
-      : '<span class="subnote">첫 완료를 남기면 배지가 열려요.</span>';
-    const noteRows = (() => {
-      const out = [];
-      for (let i = 0; i < 7; i++) {
-        const k = key(addDays(today(), -i));
-        if (S.notes[k]) out.push(`<div class="line-row"><b>${+k.slice(5, 7)}.${+k.slice(8)}</b><span>${esc(S.notes[k])}</span></div>`);
-      }
-      return out.length ? out.join("") : '<div class="note">아직 오늘의 한 줄이 없어요. 홈의 ‘오늘의 한 줄’ 타일에서 남겨 보세요.</div>';
-    })();
+    
+    
 
     const full = `
       <div class="sec-title">${ICON.bot}AI 연결 (OpenAI)</div>
@@ -5379,6 +5290,7 @@ ${base}
       ? `<div class="sg-page"><div class="sg-head"><button type="button" class="ghost small" data-act="sback" aria-label="설정으로 돌아가기">‹ 설정</button><h2>${esc(cur.name)}</h2></div>${cur.b}${foot}</div>`
       : `<div class="sg-page"><h2>설정</h2><div class="sg">${secs.map((x, i) => `<button type="button" class="sg-row" data-act="spage" data-p="${i}"><span class="sg-ic" style="background:${COL[i % COL.length]}">${x.ic}</span><span class="sg-t">${esc(x.name)}</span>${DET[x.name] ? `<small>${DET[x.name]}</small>` : ""}<svg class="sg-chev" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5l6 6-6 6"/></svg></button>`).join("")}</div><div class="btns" style="flex-wrap:wrap;margin-top:14px"><button class="ghost small" data-act="tut-open">✨ 튜토리얼 다시 보기</button>${isStandalone() ? "" : '<button class="ghost small" data-act="install">앱 설치</button>'}</div>${foot}</div>`;
     renderSyncStatus();
+    if (cur && settingsPage !== "" && cur.name === "계정·동기화" && fbAvailable()) fbLoad().catch(() => {});   // 로그인 창이 막히지 않게 미리 받아요
   }
   document.addEventListener("click", e => {
     const el = e.target.closest && e.target.closest('[data-act="spage"],[data-act="sback"]'); if (!el || modalKind !== "settings") return;
@@ -6923,7 +6835,6 @@ ${base}
   document.getElementById("qk").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) quickSave(); });
   document.getElementById("qsave").addEventListener("click", quickSave);
 
-
   // ===== v4.3.0: 데이터 버전 · 첫 실행 설정 · AI 첫 세팅 =====
   const SCHEMA = 2, SCHEMA_KEY = "habit-tracker-schema", ONB_KEY = "habit-tracker-onboarded";
   function migrateData() {  // 형식이 바뀔 때 원본을 먼저 보관하고 변환해요 (현재는 보관만)
@@ -7121,10 +7032,7 @@ ${base}
   const TUT_KEY = "habit-tracker-tutorial-v3";
   const TUT_ORB = ["#007aff", "#34c759", "#ff9500", "#af52de", "#5ac8fa"];
   const TUT_TYPE_SLIDE = 2;
-  function tutHeatArt() {
-    const v = [0, 1, 1, 2, 0, 3, 1, 2, 4, 1, 0, 2, 3, 1, 2, 0, 1, 3, 4, 2, 0, 1, 2, 4, 3, 1, 0, 2, 1, 3, 2, 4, 1, 0, 2];
-    return '<div class="tut-heat">' + v.map(n => '<i class="l' + n + '"></i>').join("") + '</div><div class="tut-badges"><span>🔥 7일</span><span>🏅 100번</span><span>💎 30일</span></div>';
-  }
+  
   const TUT_SLIDES = [
     { t: "홈에서 하루를 한눈에", d: "이번 주, 다음 학원, 오늘 할 일이 한 화면에 모여요. 맨 아래 ‘홈 편집’에서 타일을 바꿀 수 있어요.",
       art: '<div class="tut-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--track)" stroke-width="12"/><circle class="fg" cx="60" cy="60" r="50" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><b>72%<small>오늘 달성률</small></b></div>' },
@@ -7441,9 +7349,15 @@ ${base}
           const cache = lsJSON(DASH_CACHE, null);
           if (cache && cache.uid !== user.uid) { localStorage.removeItem(DASH_CACHE); dashData = false; }
           const ref = name => fb.F.doc(fb.db, "users", user.uid, "app", name);
-          dashUnsub.push(fb.F.onSnapshot(ref("data"), snap => {
+          let seq = 0;   // 압축을 푸는 동안 더 새 기록이 오면 옛 것은 버려요
+          dashUnsub.push(fb.F.onSnapshot(ref("data"), async snap => {
+            const mine = ++seq;
             if (!snap.exists()) { dashRender(); return; }
-            try { const d = JSON.parse(snap.data().json); dashApply(d); lsPut(DASH_CACHE, { uid: user.uid, data: d, live: dashLiveDoc }); } catch (e) {}
+            try {
+              const v = snap.data(), d = JSON.parse(v.gz ? await gunzip(v.gz) : v.json);
+              if (mine !== seq || fb.auth.currentUser?.uid !== user.uid) return;
+              dashApply(d); lsPut(DASH_CACHE, { uid: user.uid, data: d, live: dashLiveDoc });
+            } catch (e) {}
             dashRender();
           }, () => { dashLiveMsg = "기록을 받지 못했어요. 다시 로그인해 주세요"; dashRender(); }));
           dashUnsub.push(fb.F.onSnapshot(ref("live"), snap => {
