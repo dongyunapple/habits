@@ -5,7 +5,7 @@ const ROOT = path.join(__dirname, "..");
 
 const STUB = {
   "firebase-app": "export const initializeApp = () => ({});",
-  "firebase-auth": `const user = { uid: "u1", email: "a@example.com" };
+  "firebase-auth": `const user = { uid: "u1", email: "a@example.com", getIdToken: async () => "tok" };
     export const getAuth = () => ({ currentUser: user, authStateReady: async () => {} });
     export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(window.__out ? null : a.currentUser)); return () => {}; };
     export class GoogleAuthProvider { setCustomParameters() {} }
@@ -43,7 +43,7 @@ const timer = (o = {}) => ({ name: "수학 문제집", start: Date.now() - 65000
 const liveDoc = t => ({ devices: { phone: { at: Date.now(), planAt: 0, timer: t, man: {}, skip: null } } });
 
 let base, browser;
-async function open(query, { docs = {}, deny = [], ls = {}, weather = true, clock = false, signedOut = false, viewport = { width: 1280, height: 800 } } = {}) {
+async function open(query, { docs = {}, deny = [], ls = {}, weather = true, clock = false, signedOut = false, before = null, viewport = { width: 1280, height: 800 } } = {}) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
   await ctx.route("https://www.gstatic.com/firebasejs/**", r => {
     const name = Object.keys(STUB).find(n => r.request().url().includes(n));
@@ -56,11 +56,26 @@ async function open(query, { docs = {}, deny = [], ls = {}, weather = true, cloc
     window.__docs = docs; window.__deny = deny; window.__out = out;
     if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", 1); for (const k in ls) localStorage.setItem(k, ls[k]); }
   }, [docs, deny, ls, signedOut]);
+  if (before) await before(ctx);
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
   if (clock) await page.clock.install();
   await page.goto(base + query);
   return { ctx, page, errors };
+}
+// Claude 로 보내는 요청은 가짜 서버가 받아 적어요
+async function openClaude({ status = 200, ls = {}, docs = {}, query = "" } = {}) {
+  const calls = [], state = { ...sample(), notes: { [day(0)]: "비밀일기" }, workouts: [{ id: "w1", date: day(0), minutes: 77, memo: "운동메모" }], focusLog: { [day(0)]: 4321 } };
+  state.tasks.push({ id: "t2", name: "오래된 숙제", category: "life", due: day(-40), done: true, doneAt: day(-40) });
+  const o = await open(query, { docs, viewport: { width: 390, height: 800 }, ls: { "habit-tracker-sync": JSON.stringify({ mode: "google", uid: "u1", email: "a@example.com", deviceId: "phone", lastRev: 0 }),
+    "habit-tracker-onboarded": "1", "habit-tracker-tutorial-v3": "1", "habit-tracker-v4": JSON.stringify(state), "habit-tracker-openai-key": "sk-SECRETKEY123", "habit-tracker-ddays": JSON.stringify(state.ddays), ...ls },
+    before: ctx => ctx.route("https://*.workers.dev/**", r => {
+      const q = r.request(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+      if (q.method() !== "OPTIONS") calls.push({ m: q.method(), auth: q.headers().authorization, body: q.postData() });
+      r.fulfill({ status: q.method() === "OPTIONS" ? 204 : status, headers: cors, body: q.method() === "OPTIONS" ? "" : "{}" });
+    }) });
+  const settings = async () => { await o.page.evaluate(() => { document.querySelectorAll("#inst,#gate,#onb,#tut").forEach(x => x.remove()); showSettings(); }); await o.page.click('.sg-row:has-text("계정·동기화")'); };
+  return { ...o, calls, settings };
 }
 const writes = p => p.evaluate(() => window.__writes || []);
 const text = (p, sel) => p.locator(sel).innerText();
@@ -230,6 +245,55 @@ const tests = {
     assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("right-pass-1"));
     assert.deepStrictEqual(errors, []); await ctx.close();
   },
+  async "Claude: 처음에는 꺼져 있고 아무것도 보내지 않아요"() {
+    const { page, calls, errors, ctx, settings } = await openClaude();
+    await settings();
+    assert.strictEqual(await page.isChecked("#claude-on"), false);
+    await page.evaluate(() => save()); await page.waitForTimeout(6000);
+    assert.deepStrictEqual(calls, []); assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 켜면 할 일·일정·습관만 보내고, 바뀌면 다시 보내고, 끄면 지워요"() {
+    const { page, calls, errors, ctx, settings } = await openClaude();
+    await page.evaluate(() => save());
+    await settings(); await page.click("#claude-on");
+    await page.waitForSelector("text=Claude가 볼 수 있어요", { timeout: 10000 });
+    assert.deepStrictEqual(calls.map(c => c.m), ["GET", "PUT"]);
+    assert.ok(calls.every(c => c.auth === "Bearer tok") && !calls[0].body);
+    const { rev, data } = JSON.parse(calls[1].body);
+    assert.ok(rev > 0);
+    assert.deepStrictEqual(Object.keys(data).sort(), ["ddays", "habits", "rules", "savedAt", "schedule", "tasks", "timeZone", "version"]);
+    assert.deepStrictEqual(data.tasks.map(t => [t.name, t.category, t.due]), [["수학 문제집", "생활", day(1)]]);
+    assert.strictEqual(data.schedule.extra[0].name, "영어 보강"); assert.strictEqual(data.schedule.weekly[0].name, "학교");
+    assert.strictEqual(data.ddays[0].name, "기말고사"); assert.deepStrictEqual(data.habits[0].done, { [day(0)]: true });
+    for (const s of ["SECRETKEY", "비밀일기", "운동메모", "4321", "a@example.com", "u1"]) assert.ok(!calls[1].body.includes(s), s);
+    await page.waitForTimeout(5000); assert.strictEqual(calls.length, 2, "바뀐 게 없으면 더 보내지 않아요");
+    await page.evaluate(() => restoreBackup(JSON.stringify({ ...backupObject(), tasks: [{ id: "n1", name: "새 숙제", category: "life", due: "2030-01-02" }] })));
+    await page.waitForTimeout(6000);
+    assert.strictEqual(JSON.parse(calls.at(-1).body).data.tasks[0].name, "새 숙제");
+    assert.strictEqual(await page.evaluate(() => JSON.parse(window.__docs["users/u1/app/prefs"].json)["habit-tracker-claude"]), "u1", "다른 기기도 켜져요");
+    const n = calls.length; await page.click("#claude-on"); await page.waitForTimeout(500);
+    assert.strictEqual(calls[n].m, "DELETE"); assert.strictEqual(await page.isChecked("#claude-on"), false);
+    await page.evaluate(() => save()); await page.waitForTimeout(6000);
+    assert.strictEqual(calls.length, n + 1); assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 다른 계정이면 내용은 보내지 않고 켜지지 않아요"() {
+    const { page, calls, errors, ctx, settings } = await openClaude({ status: 403 });
+    await settings(); await page.click("#claude-on");
+    await page.waitForSelector("text=이 계정은 연결할 수 없어요");
+    await page.waitForTimeout(4500);
+    assert.deepStrictEqual(calls.map(c => [c.m, c.body]), [["GET", null]]);
+    assert.strictEqual(await page.isChecked("#claude-on"), false); assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 예전 버전 기기가 설정을 저장해도 꺼지지 않고, 다른 계정에는 켜진 상태가 넘어가지 않아요"() {
+    const ls = { "habit-tracker-claude": "u1", "habit-tracker-pref-base": JSON.stringify({ uid: "u1", ls: { "habit-tracker-claude": "u1" } }) };
+    let o = await openClaude({ ls, docs: { "users/u1/app/prefs": { json: JSON.stringify({ "habit-tracker-theme": "dark" }), deviceId: "old" } } });
+    await o.page.evaluate(() => save()); await o.page.waitForTimeout(6000);
+    assert.strictEqual(await o.page.evaluate(() => localStorage.getItem("habit-tracker-claude")), "u1");
+    assert.strictEqual(o.calls.at(-1).m, "PUT"); assert.deepStrictEqual(o.errors, []); await o.ctx.close();
+    o = await openClaude({ ls: { "habit-tracker-claude": "u9" } });
+    await o.page.evaluate(() => save()); await o.page.waitForTimeout(6000);
+    assert.deepStrictEqual(o.calls, []); await o.ctx.close();
+  },
   async "태블릿: 압축해서 저장한 큰 기록(gz)도 보여 줘요"() {
     const gz = require("zlib").gzipSync(JSON.stringify(sample())).toString("base64");
     const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: { rev: 1, gz } } });
@@ -255,7 +319,8 @@ const tests = {
   base = `http://localhost:${server.address().port}/`;
   browser = await chromium.launch();
   let failed = 0;
-  for (const [name, fn] of Object.entries(tests)) {
+  const only = process.argv[2] || "";   // 이름 일부를 주면 그 검사만 해요
+  for (const [name, fn] of Object.entries(tests).filter(([n]) => n.includes(only))) {
     try { await fn(); console.log("PASS", name); } catch (e) { failed++; console.log("FAIL", name, "\n ", e.message.split("\n").slice(0, 4).join("\n  ")); }
   }
   await browser.close(); server.close(); process.exit(failed ? 1 : 0);

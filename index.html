@@ -1349,7 +1349,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.2.0";
+  const VERSION = "6.3.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -3582,9 +3582,9 @@ ${base}
   const PREF_KEYS = ["habit-tracker-theme", "habit-tracker-accent", "habit-tracker-greet", "habit-tracker-notif",
     "habit-tracker-custom-tiles", "habit-tracker-home-hidden", "habit-tracker-home-order", "habit-tracker-home-half",
     "habit-tracker-chart-mode", "habit-tracker-hidden-subjects", "habit-tracker-badges-seen",
-    "habit-tracker-openai-key", "habit-tracker-model-openai"];
+    "habit-tracker-openai-key", "habit-tracker-model-openai", "habit-tracker-claude"];
   const PREF_BASE = "habit-tracker-pref-base";
-  var prefBusy = false, prefUnsub = null, prefWait = 0;
+  var prefBusy = false, prefUnsub = null, prefWait = 0, prefReady = "";
   const prefLocal = () => Object.fromEntries(PREF_KEYS.map(k => [k, localStorage.getItem(k)]));
   function prefBase() { const b = lsJSON(PREF_BASE, null); return b && b.uid === syncCfg.uid ? b.ls : null; }
   function prefDirty() { const b = prefBase(), l = prefLocal(); return !b || PREF_KEYS.some(k => l[k] !== (b[k] ?? null)); }
@@ -3600,7 +3600,7 @@ ${base}
         used = prefLocal(); merged = {};
         for (const k of PREF_KEYS) {
           const mine = used[k], theirs = remote ? remote[k] ?? null : null;
-          if (base) merged[k] = mine !== (base[k] ?? null) ? mine : remote ? theirs : mine;   // 이 기기에서 바꾼 것만 이겨요
+          if (base) merged[k] = mine !== (base[k] ?? null) ? mine : remote && k in remote ? theirs : mine;   // 이 기기에서 바꾼 것만 이겨요 (예전 버전이 모르는 항목은 그대로 둬요)
           else merged[k] = theirs ?? mine;                                                    // 처음 연결: 계정에 있는 것 먼저
         }
         if (!remote || PREF_KEYS.some(k => merged[k] !== (remote[k] ?? null)))
@@ -3616,6 +3616,7 @@ ${base}
       }
       localStorage.setItem(PREF_BASE, JSON.stringify({ uid: uidNow, ls: merged }));
       if (changed.length) prefApply(changed);
+      prefReady = uidNow;
     } catch (e) { prefWait = Date.now() + 30000; }
     finally { prefBusy = false; }
   }
@@ -3867,7 +3868,7 @@ ${base}
     if (prefUnsub) { prefUnsub(); prefUnsub = null; }
     if (isGoogle()) {
       if (prefBase()?.["habit-tracker-openai-key"]) { openAIKey = ""; localStorage.removeItem("habit-tracker-openai-key"); }
-      localStorage.removeItem(PREF_BASE);
+      localStorage.removeItem(PREF_BASE); localStorage.removeItem(CLAUDE_KEY); prefReady = "";
     }
     if (isGoogle() && fbApi) fbApi.U.signOut(fbApi.auth).catch(() => {});
     syncCfg = { token: "", gistId: "", deviceId: syncCfg.deviceId, lastRev: 0, lastSyncAt: null, lastErr: null };
@@ -5243,6 +5244,9 @@ ${base}
       <div class="btns"><button class="ghost small" data-act="dash-on">이 기기를 대시보드로 쓰기</button></div>
       ${isGoogle() && syncOn()
         ? `<div class="note"><b>${esc(syncCfg.email || "Google 계정")}</b>으로 자동 동기화 중이에요. 기록·과목·설정·홈 화면·API 키가 자동으로 맞춰져요. AI 대화 내용은 이 기기에만 남아요.</div>
+           <label class="inline"><input type="checkbox" id="claude-on" ${claudeOn() ? "checked" : ""}>Claude에게 할 일 보여 주기</label>
+           <div class="note" id="claude-msg" role="status">${esc(claudeText())}</div>
+           <div class="note">할 일·숙제·일정·습관이 바뀔 때마다 보내요. API 키, 운동 기록, 하루 메모는 보내지 않아요. 끄면 보낸 내용도 지워요.</div>
            <label>태블릿 비밀번호 <small>(구글 로그인이 안 되는 태블릿용. 구글 비밀번호 말고 새로 정해 주세요)</small><input id="tpw" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상"></label>
            <div class="btns"><button class="ghost small" data-act="tpw-save">태블릿 비밀번호 저장</button></div>
            <div class="note" id="tpw-msg" role="status"></div>
@@ -7192,6 +7196,80 @@ ${base}
     } finally { if (liveBusy === sig) liveBusy = ""; }
   }
 
+  // ===== v6.3.0: Claude에게 할 일 보여 주기 =====
+  // 켠 계정의 할 일·숙제·일정·습관만 골라 보내요. 아래에 적은 항목 말고는 아무것도 보내지 않아요.
+  // 받는 쪽(worker/worker.js)은 앱 주인 계정만 받아요. 다른 계정은 켜기 전에 확인만 하고 내용은 보내지 않아요.
+  const CLAUDE_KEY = "habit-tracker-claude", CLAUDE_SENT_KEY = "habit-tracker-claude-sent", CLAUDE_URL = "https://habit-sync.habitbox-d6dd32.workers.dev/";
+  var claudeBusy = false, claudeWait = 0, claudeErr = "";
+  const claudeOn = () => isGoogle() && syncOn() && localStorage.getItem(CLAUDE_KEY) === syncCfg.uid;   // 켠 계정에서만 켜져요
+  function claudeData() {
+    const from = n => key(addDays(today(), -n)), P = normPlan(S.settings.plan);
+    const names = Object.fromEntries(P.blocks.concat(S.extraClasses).map(b => [b.id, b.name]));
+    const work = x => ({ name: x.name, category: catName(x.category), subject: x.subject, memo: x.memo, priority: x.priority, est: x.est });
+    return {
+      version: VERSION, savedAt: new Date().toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      tasks: S.tasks.filter(x => !x.done || x.doneAt >= from(14)).map(x => ({ ...work(x), due: x.due, done: x.done, doneAt: x.doneAt, repeat: !!x.ruleId, className: names[x.classId] || "" })),
+      rules: S.rules.map(r => ({ ...work(r), createDay: r.createDay, dueDay: r.dueDay, active: r.active })),
+      schedule: {
+        weekly: P.blocks.map(b => ({ name: b.name, kind: b.kind, days: b.days, start: b.start, end: b.end, subject: b.subject, note: b.note })),
+        extra: S.extraClasses.filter(x => x.date >= from(1)).map(x => ({ name: x.name, date: x.date, start: x.start, end: x.end })),
+        breaks: S.breaks.filter(x => x.end >= from(1)).map(x => ({ name: x.name, start: x.start, end: x.end, all: x.all })),
+        changes: Object.entries(S.classDays).map(([k, v]) => ({ name: names[k.split("|")[0]] || "", date: k.split("|")[1], status: v.s, note: v.note })).filter(x => x.name && x.date >= from(1))
+      },
+      ddays: ddays.map(d => ({ name: d.name, date: d.date })),
+      habits: S.habits.filter(h => !h.archived).map(h => ({
+        name: h.name, category: catName(h.category), subject: h.subject, type: h.type, unit: h.unit, target: h.target, goal: h.goal, restDays: h.restDays,
+        done: Object.fromEntries(Object.entries(h.done).filter(([k]) => k >= from(30)))
+      }))
+    };
+  }
+  async function claudeCall(method, body) {
+    const { fb } = await fbDoc(), token = await fb.auth.currentUser.getIdToken();
+    const res = await fetch(CLAUDE_URL, { method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw Object.assign(new Error("HTTP " + res.status), { status: res.status });
+  }
+  const claudeWhy = e => e.status === 403 ? "이 계정은 연결할 수 없어요. 앱을 만든 사람의 계정에서만 켤 수 있어요."
+    : e.status === 401 ? "로그아웃했다가 다시 로그인해 주세요." : e.status === 413 ? "할 일이 너무 많아서 보내지 못했어요." : "연결하지 못했어요. 인터넷을 확인해 주세요.";
+  function claudeText() {
+    if (claudeErr) return claudeErr;
+    if (!claudeOn()) return "";
+    const s = lsJSON(CLAUDE_SENT_KEY, null), t = s && s.uid === syncCfg.uid && new Date(s.at);
+    return t ? `Claude가 볼 수 있어요 · 마지막으로 보낸 때 ${t.getMonth() + 1}.${t.getDate()} ${hm(t.getHours() * 60 + t.getMinutes())}` : "켰어요. 곧 보내요.";
+  }
+  function claudeShow() {
+    const m = document.getElementById("claude-msg"), c = document.getElementById("claude-on");
+    if (m) m.textContent = claudeText();
+    if (c) { c.checked = claudeOn(); c.disabled = false; }
+  }
+  async function claudeSend() {   // 계정 동기화가 끝난 기록만, 바뀌었을 때만 보내요
+    if (DASH || claudeBusy || !claudeOn() || !fbApi || !S || syncDirty || syncBusy || prefBusy || prefReady !== syncCfg.uid || !syncCfg.lastRev) return;
+    if (Date.now() < claudeWait || navigator.onLine === false) return;
+    const uidNow = syncCfg.uid, rev = syncCfg.lastRev, sent = lsJSON(CLAUDE_SENT_KEY, null);
+    if (sent && sent.uid === uidNow && sent.rev === rev && sent.v === VERSION) return;
+    claudeBusy = true;
+    try {
+      await claudeCall("PUT", JSON.stringify({ rev, data: claudeData() }));
+      lsPut(CLAUDE_SENT_KEY, { uid: uidNow, rev, v: VERSION, at: Date.now() }); claudeErr = "";
+    } catch (e) { claudeErr = claudeWhy(e); claudeWait = Date.now() + (e.status && e.status < 500 ? 600000 : 30000); }
+    finally { claudeBusy = false; claudeShow(); }
+  }
+  async function claudeToggle(on) {
+    const box = document.getElementById("claude-on"), msg = document.getElementById("claude-msg");
+    if (box) box.disabled = true;
+    if (msg) msg.textContent = on ? "확인하는 중…" : "보낸 내용을 지우는 중…";
+    while (claudeBusy) await new Promise(ok => setTimeout(ok, 100));   // 보내던 것이 지운 뒤에 도착하지 않게 기다려요
+    claudeBusy = true; claudeErr = "";
+    try {
+      const uidNow = syncCfg.uid;
+      await claudeCall(on ? "GET" : "DELETE");   // 켤 때는 내용 없이 계정만 먼저 확인해요
+      localStorage.removeItem(CLAUDE_SENT_KEY); claudeWait = 0;
+      if (on) localStorage.setItem(CLAUDE_KEY, uidNow); else localStorage.removeItem(CLAUDE_KEY);
+      prefSync();
+    } catch (e) { claudeErr = (on ? "" : "아직 끄지 못했어요. ") + claudeWhy(e); }
+    finally { claudeBusy = false; claudeShow(); }
+    claudeSend();
+  }
+
   // ===== v6.1.0: 태블릿용 이메일 비밀번호 (같은 구글 계정에 연결해서 기록이 그대로예요) =====
   const authError = e => {
     const c = (e && e.code) || "";
@@ -7489,6 +7567,8 @@ ${base}
     syncStartup();
     onbMaybe();
     setInterval(livePublish, 2000);
+    setInterval(claudeSend, 2000);
+    document.addEventListener("change", e => { if (e.target.id === "claude-on") claudeToggle(e.target.checked); });
     window.addEventListener("storage", e => {
       if (e.key !== KEY || !e.newValue) return;
       load(); render();
