@@ -6505,7 +6505,7 @@ ${base}
     }
     const rt = homePanel();
     const cal2 = o && !o.over ? `<div class="panel"><div class="panel-title">${ICON.calendar}알림 받기</div><div class="subnote" style="margin-bottom:10px">브라우저 앱은 닫혀 있으면 알림을 보낼 수 없어요. 폰 캘린더에 넣으면 매일 ${o.g.time}에 일정이 떠요. 추가한 뒤 캘린더에서 알림이 켜져 있는지 확인해 주세요.</div><button class="ghost wide" data-act="mv-gcal">구글 캘린더에 추가</button></div>` : "";
-    return moveCard(true) + cal + rt + year + cal2;
+    return moveCard(true) + rt + cal + year + cal2;
   }
   function openMoveSetup() {
     const last = Math.max(0, ...academyBlocks().map(b => toMin(b.end)));   // 학원이 끝난 뒤를 기본 시간으로
@@ -8124,5 +8124,11 @@ ${base}
     modal.addEventListener("click", e => { if (Date.now() - suppressClick < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
   })();
 </script>
-</body>
+<script>{ const q = new URLSearchParams(location.search), c = q.get("c"), x = Object.keys(EX).includes(q.get("x")) ? q.get("x") : "push", n = Math.min(12, Math.max(0, +q.get("n") || 0)), e = q.get("e") === "1";
+const look = () => { tab = "workout"; render(); window.scrollTo(0, 0); };
+if (["light", "dark", "glass"].includes(q.get("t"))) document.documentElement.dataset.theme = q.get("t");
+setTimeout(() => { if (!c) return; look();
+  if (c === "panel") window.scrollTo(0, 480);
+  if (c === "pick") { openMoves(); if (e) fs.easy.add(x); if (q.get("x")) setTimeout(() => document.querySelector(`.mx[data-x="${x}"] .mx-n`).click(), 300); }
+  if (c === "run") { rtStart(["full", "grow", "calm"].includes(q.get("r")) ? q.get("r") : "my"); for (let i = 0; i < n * 2 + 1; i++) rtNext(true); if (e) rtEasy(); } }, 500); }</script></body>
 </html>
