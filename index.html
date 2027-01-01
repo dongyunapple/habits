@@ -1207,6 +1207,38 @@
   @media (min-width:744px) { .cl-wrap { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; } .workout-content.mv { grid-template-columns:repeat(2,minmax(0,1fr)); } .workout-content.mv > .mv-card { grid-column:1/-1; } }
   @media (max-width:360px) { .mv-row { gap:12px; } .mv-ring { width:88px; height:88px; } }
   @media (prefers-reduced-motion:reduce) { .mv-ring .p, .rt-p i { transition:none; } #rtPlay { animation:none; } }
+  /* ===== v6.6.0: 움직이는 그림과 내 운동 고르기 ===== */
+  .mo-s { display:block; width:100%; height:auto; overflow:visible; --mo:var(--blue); } .mo-s > * { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .mo-s .mo-g { stroke:var(--track); stroke-width:3; } .mo-s .mo-p { stroke:var(--faint); stroke-width:4; }
+  .mo-s .mo-t { stroke:var(--mo); fill:var(--mo); stroke-width:12; } .mo-s .mo-l { stroke:var(--mo); stroke-width:8.5; }
+  .mo-s .mo-f { stroke:var(--mo); stroke-width:8.5; stroke:color-mix(in srgb, var(--mo) calc(100% - 52% * var(--k,1)), var(--card)); }
+  .mo-s .mo-a { stroke:var(--mo); stroke-width:7.5; stroke:color-mix(in srgb, var(--mo) calc(100% - 30% * var(--k,1)), var(--ink)); } .mo-s .mo-h, .mo-s .mo-n { fill:var(--mo); }
+  .mo { width:min(300px,76vw); max-width:100%; margin:0 auto; } .mo-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:340px; width:100%; margin:0 auto; } .mo-2 figure { margin:0; } .mo-2 figcaption { font-size:13px; color:var(--muted); text-align:center; margin-top:4px; }
+  .mx-h { list-style:none; margin:0; padding:0; display:grid; gap:4px; font-size:15px; line-height:1.45; color:var(--ink2); word-break:keep-all; text-align:left; } .mx-h li { position:relative; padding-left:16px; } .mx-h li:before { content:""; position:absolute; left:3px; top:.58em; width:6px; height:6px; border-radius:50%; background:var(--blue); }
+  .mx-h .x:before { background:var(--orange); } .mx-h .x b { margin-right:6px; color:var(--ink); font-weight:600; }
+  .mv-my .mv-rt small, .mv-rt small { display:block; line-height:1.4; } .mv-rt .loud { color:var(--ink2); } .mv-my { margin-bottom:6px; } .mv-my .mv-rt > i { background:var(--blue); color:#fff; } .mv-gr { margin-top:10px; line-height:1.5; word-break:keep-all; }
+  .mx-set { display:grid; gap:0; margin:12px 0 4px; } .mx-set > div { display:flex; align-items:center; gap:12px; } .mx-set > div > span { width:84px; flex:none; font-size:15px; font-weight:600; } .mx-set .cl-att { flex:1; margin:4px 0; } .mx-set .cl-att button { min-height:40px; }
+  .mx-gt { margin:20px 2px 8px; font-size:17px; font-weight:700; letter-spacing:-.02em; } .mx-gt small { display:block; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:-.01em; margin-top:2px; line-height:1.45; word-break:keep-all; }
+  .mx-l { background:var(--card); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh-1); }
+  .mx { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; position:relative; } .mx + .mx:before { content:""; position:absolute; left:84px; right:0; top:0; height:.5px; background:var(--line); }
+  .mx > button { font:inherit; color:var(--ink); border:0; background:none; cursor:pointer; }
+  .mx-n { display:flex; align-items:center; gap:12px; min-width:0; min-height:68px; padding:6px 4px 6px 12px; text-align:left; } .mx-th { width:60px; flex:none; } .mx-n .mo-s { height:54px; --mo:#8e8e93; } .mx-n .mo-g { display:none; } .mx.on .mx-n .mo-s { --mo:var(--blue); }
+  .mx-n strong { display:block; font-size:16px; font-weight:600; line-height:1.3; word-break:keep-all; } .mx-n small { display:block; font-size:13px; color:var(--muted); line-height:1.35; margin-top:1px; word-break:keep-all; }
+  .mx .mx-m { min-height:44px; padding:0 4px; } .mx-m span { display:block; padding:5px 11px; border-radius:999px; background:var(--track); color:var(--ink2); font-size:13px; font-weight:600; transition:background-color .3s var(--ease), color .3s var(--ease), transform .35s var(--spring); } .mx-m.on span { background:var(--blue); color:#fff; } .mx-m:active span { transform:scale(.92); }
+  .mx:not(.on) .mx-m { visibility:hidden; }
+  .mx .mx-c { width:50px; height:52px; display:grid; place-items:center; padding:0; } .mx-c i { width:26px; height:26px; border-radius:50%; border:1.8px solid var(--chk); display:grid; place-items:center; transition:background-color .3s var(--ease), border-color .3s var(--ease), transform .35s var(--spring); } .mx-c .ico { width:15px; height:15px; margin:0; stroke:#fff; stroke-width:3; transform:scale(0); transition:transform .35s var(--spring); }
+  .mx.on .mx-c i { background:var(--green); border-color:var(--green); } .mx.on .mx-c .ico { transform:scale(1); } .mx-c:active i { transform:scale(.88); } .mx-c.fix { cursor:default; }
+  .mx-d { grid-column:1/-1; display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); } .mx.open .mx-d { grid-template-rows:1fr; } .mx-d > div { overflow:hidden; min-height:0; } .mx-i { padding:4px 16px 18px; } .mx-i .mx-h { margin-top:12px; } .mx-i .cl-att { margin:0 0 10px; }
+  .mx-ft { position:sticky; bottom:calc(-24px - env(safe-area-inset-bottom,0px)); margin:18px -18px calc(-24px - env(safe-area-inset-bottom,0px)); padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px)); background:var(--mat); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%); box-shadow:0 -.5px 0 var(--line); z-index:2; }
+  :root[data-theme="glass"] .mx-ft { background:rgba(243,246,255,.95); }   /* 유리 창 안에서는 뒤가 흐려지지 않아서 더 진하게 */
+  .mx-ft .btns { margin:0; } .mx-ft b { flex:1; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; } .mx-ft .err:empty { display:none; }
+  #rtPlay { gap:10px; overflow:hidden auto; justify-content:flex-start; padding-top:calc(env(safe-area-inset-top) + 24px); padding-bottom:calc(env(safe-area-inset-bottom) + 16px); } #rtPlay > :first-child + .rt-d { margin-top:auto; } #rtPlay > .rt-w { margin-bottom:auto; }
+  #rtPlay .rt-d { max-width:calc(100vw - 130px); width:100%; justify-content:center; gap:4px; } #rtPlay .rt-d i { flex:1; max-width:22px; width:auto; }
+  #rtPlay .rt-k { margin-top:8px; } #rtPlay .rt-k em { font-style:normal; color:var(--blue); margin-left:6px; } #rtPlay .rt-n { font-size:27px; line-height:1.2; } #rtPlay .rt-c { font-size:64px; } #rtPlay .mx-h { width:100%; max-width:320px; min-height:90px; align-content:start; } #rtPlay .bt-ctl { margin-top:6px; gap:14px; } #rtPlay .bt-c.main { width:76px; height:76px; } #rtPlay .rt-sk { width:96px; height:60px; padding:0; font-size:16px; border-radius:30px; } #rtPlay .rt-sk.on { background:var(--blue-soft); color:var(--blue); }
+  @media (max-height:700px) { #rtPlay { gap:6px; } #rtPlay .mo { width:min(230px,62vw); } #rtPlay .rt-c { font-size:48px; } #rtPlay .rt-n { font-size:24px; } #rtPlay .rt-k { margin-top:2px; } }
+  @media (min-width:744px) { .mx-ft { margin-left:-28px; margin-right:-28px; padding-left:28px; padding-right:28px; bottom:-28px; margin-bottom:-28px; } }
+  @media (prefers-reduced-motion:reduce) { .mx-d, .mx-m span, .mx-c i, .mx-c .ico { transition:none; } }
+  @media (prefers-reduced-transparency:reduce) { .mx-ft { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; } }
   .cm-btn .ico { margin:0; } .cm-btn[data-act="mv-setup"] { width:38px; height:38px; padding:0 !important; }
   .habit-rail.none { padding:8px 8px 8px 16px; } .habit-rail.none .hr-head { margin:0; }
   /* ===== v5.6.0: 마무리 손질 ===== */
@@ -1349,7 +1381,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.5.0";
+  const VERSION = "6.6.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -1489,7 +1521,7 @@
       workouts: Array.isArray(d.workouts) ? d.workouts : [], homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises,
       settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
       notes: d.notes && typeof d.notes === "object" ? d.notes : {},
-      timer: d.timer, focusLog: d.focusLog, move: d.move, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
+      timer: d.timer, focusLog: d.focusLog, move: d.move, moves: d.moves, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
     };
     normalizeState();
     savedState = JSON.parse(JSON.stringify(S));
@@ -3388,7 +3420,7 @@ ${base}
     return {
       app: "habit-tracker", version: VERSION, savedAt: new Date().toISOString(),
       habits: S.habits, categories: S.categories, subjects: S.subjects, tasks: S.tasks,
-      rules: S.rules, workouts: S.workouts, homeWorkouts: S.homeWorkouts, homeExercises: S.homeExercises, settings: S.settings, focusLog: S.focusLog, notes: S.notes, move: S.move, classDays: S.classDays, extraClasses: S.extraClasses, breaks: S.breaks, schema: (typeof SCHEMA !== "undefined" ? SCHEMA : 2),
+      rules: S.rules, workouts: S.workouts, homeWorkouts: S.homeWorkouts, homeExercises: S.homeExercises, settings: S.settings, focusLog: S.focusLog, notes: S.notes, move: S.move, moves: S.moves, classDays: S.classDays, extraClasses: S.extraClasses, breaks: S.breaks, schema: (typeof SCHEMA !== "undefined" ? SCHEMA : 2),
       ddays: Array.isArray(ddays) ? ddays : []
     };
   }
@@ -3421,7 +3453,7 @@ ${base}
 
   // ===== v4.1.0: 기기 간 동기화 (GitHub 비밀 Gist) =====
   // 데이터 전체를 Gist 파일 하나에 기록해요. 토큰은 각 기기의 localStorage에만 저장돼요.
-  const LIFE_KEYS = ["move", "classDays", "extraClasses", "breaks"];
+  const LIFE_KEYS = ["move", "classDays", "extraClasses", "breaks", "moves"];   // moves: 집에서 하는 "내 운동" 고른 것
   const SYNC_KEY = "habit-tracker-sync", SYNC_FILE = "habit-tracker.json";
   var syncCfg = null;
   var syncDirty = false, syncBusy = false, syncTimer = null, syncLastPull = 0, syncGeneration = 0;
@@ -6198,6 +6230,7 @@ ${base}
       .map(x => ({ id: String(x.id || "").replace(/[^\w-]/g, "") || uid(), name: cut(x.name, 20) || "보강", date: x.date, start: hm(toMin(x.start)), end: hm(toMin(x.end)), color: PLAN_PALETTE[x.color] ? x.color : "" }));
     S.breaks = (Array.isArray(S.breaks) ? S.breaks : []).filter(x => x && isKey(x.start) && isKey(x.end) && x.end >= x.start).slice(-20)
       .map(x => ({ id: String(x.id || "").replace(/[^\w-]/g, "") || uid(), name: cut(x.name, 20) || "쉬는 기간", start: x.start, end: x.end, all: !!x.all }));
+    S.moves = normMoves(S.moves);
     const m = plainObj(S.move), g = m.goal && isKey(m.goal.start) && isKey(m.goal.end) && m.goal.end >= m.goal.start ? m.goal : null;
     S.move = {
       goal: g ? { name: cut(g.name, 30) || "매일 나가기", start: g.start, end: g.end, min: Math.min(60, Math.max(5, parseInt(g.min) || 10)), time: toMin(g.time) == null ? "18:00" : hm(toMin(g.time)), cue: cut(g.cue, 60), homeOk: g.homeOk !== false } : null,
@@ -6412,7 +6445,7 @@ ${base}
     let cur = Math.max(now, toMin(P.wake) + 30, pref);
     for (const b of bl) { const s = toMin(b.start), e = toMin(b.end); if (e <= cur) continue; if (s - cur >= need && cur < 1290) break; if (s <= cur + need) cur = e; }
     if (cls && toMin(cls.end) >= 1260 && cur >= toMin(cls.end)) return now < toMin(cls.end) ? `${cls.name}이 ${cls.end}에 끝나요. 집에 오는 길에 조금 더 걸으면 오늘 몫을 채울 수 있어요.` : `수업 끝! 밝은 길로 ${g.min}분만 걷고 들어가요.`;
-    if ((now >= 1320 && cur <= now) || cur + need > sleep) return g.homeOk ? "시간이 늦었어요. 집에서 5분 루틴으로 채워도 괜찮아요." : "시간이 늦었어요. 밝은 길로 짧게만 다녀와요.";
+    if ((now >= 1320 && cur <= now) || cur + need > sleep) return g.homeOk ? "시간이 늦었어요. 집에서 내 운동으로 채워도 괜찮아요." : "시간이 늦었어요. 밝은 길로 짧게만 다녀와요.";
     return cur === want && want - now >= 10 ? `${g.time}에 나가기로 했어요. 시간이 되면 지금 다녀와도 좋아요.` : cur - now < 10 ? `지금 비어 있어요. ${g.min}분만 나갔다 와요.` : `${hm(Math.ceil(cur / 5) * 5)}쯤 비어 있어요. 그때 ${g.min}분만 나갔다 와요.`;
   }
   function logMove(k, t, min) {
@@ -6445,7 +6478,7 @@ ${base}
     const act = o.over ? `<button class="primary small" data-act="mv-setup">새 챌린지</button>`
       : o.before ? "" : ses ? `<button class="primary" data-act="mv-end">다녀왔어요</button><button class="ghost small" data-act="mv-cancel">취소</button>`
       : ok ? (ok.auto ? "" : `<button class="ghost small" data-act="mv-undo">기록 취소</button>`)
-      : `<button class="primary" data-act="mv-go">지금 나가기</button><button class="ghost small" data-act="mv-done">이미 다녀왔어요</button>${g.homeOk ? `<button class="ghost small" data-act="mv-rt" data-id="core">집에서 5분</button>` : ""}${nowMin() < 180 && key(addDays(today(), -1)) >= g.start && !moveOn(key(addDays(today(), -1))) ? `<button class="ghost small" data-act="mv-yday">어제 한 걸로 기록</button>` : ""}`;
+      : `<button class="primary" data-act="mv-go">지금 나가기</button><button class="ghost small" data-act="mv-done">이미 다녀왔어요</button>${g.homeOk ? `<button class="ghost small" data-act="mv-rt" data-id="my">집에서 ${rtMin(routine("my"))}분</button>` : ""}${nowMin() < 180 && key(addDays(today(), -1)) >= g.start && !moveOn(key(addDays(today(), -1))) ? `<button class="ghost small" data-act="mv-yday">어제 한 걸로 기록</button>` : ""}`;
     return `<div class="panel mv-card"><div class="panel-title">${ICON.flame}매일 운동 <small>${o.before || !o.days ? `${o.total}일 챌린지` : `${o.days}일 중 ${o.done}일`}</small>${full ? `<button class="ghost small cm-btn" data-act="mv-setup" aria-label="챌린지 설정">${ICON.gear}</button>` : ""}</div>
       <div class="mv-row">${mvRing(o)}<div class="mv-b">${body}</div></div>${act ? `<div class="btns mv-act">${act}</div>` : ""}</div>`;
   }
@@ -6466,9 +6499,9 @@ ${base}
       year = `<div class="panel"><div class="panel-title">${Y}년 한눈에 <small>최고 ${o.best}일 연속</small></div><div class="mv-yr">${rows.map((r, i) => `<div><span><i style="height:${r.c / r.N * 100}%"></i></span><b>${r.c || ""}</b><small>${i + 1}월</small></div>`).join("")}</div></div>
         <div class="panel"><div class="panel-title">연속 기록 배지</div><div class="mv-steps">${MV_STEPS.filter(x => x <= Math.max(o.total, 3)).map(x => `<div class="${o.best >= x ? "got" : ""}"><b>${x}</b><small>일</small></div>`).join("")}</div></div>`;
     }
-    const rt = `<div class="panel"><div class="panel-title">집에서 하는 루틴 <small>뛰지 않아서 밤에도 조용해요</small></div>${ROUTINES.map(r => `<button type="button" class="mv-rt" data-act="mv-rt" data-id="${r.id}"><i>${ICON.play}</i><span><strong>${r.n}</strong><small>${r.d} · ${rtMin(r)}분</small></span></button>`).join("")}</div>`;
+    const rt = homePanel();
     const cal2 = o && !o.over ? `<div class="panel"><div class="panel-title">${ICON.calendar}알림 받기</div><div class="subnote" style="margin-bottom:10px">브라우저 앱은 닫혀 있으면 알림을 보낼 수 없어요. 폰 캘린더에 넣으면 매일 ${o.g.time}에 일정이 떠요. 추가한 뒤 캘린더에서 알림이 켜져 있는지 확인해 주세요.</div><button class="ghost wide" data-act="mv-gcal">구글 캘린더에 추가</button></div>` : "";
-    return moveCard(true) + cal + rt + year + cal2;
+    return moveCard(true) + rt + cal + year + cal2;
   }
   function openMoveSetup() {
     const last = Math.max(0, ...academyBlocks().map(b => toMin(b.end)));   // 학원이 끝난 뒤를 기본 시간으로
@@ -6492,35 +6525,259 @@ ${base}
       <div class="btns">${S.move.log[k] ? '<button class="danger small" data-act="mv-clr">기록 지우기</button>' : ""}<span class="spacer"></span><button class="ghost" data-act="close">닫기</button></div>`;
     openModal();
   }
-  // ----- 루틴 플레이어 -----
+  // ===== v6.6.0: 아는 운동으로 바꾸고, 하는 법을 움직이는 그림으로 =====
+  // 그림은 관절 위치(자세)만 적어 두고 팔다리를 계산해서 그려요. viewBox 0 -20 200 156, 바닥 y=131
+  const MO_L = { tor: 40, ua: 19, fa: 19, th: 25, sh: 25 }, rad = a => a * Math.PI / 180;
+  const moSh = p => [p.hx + MO_L.tor * Math.sin(rad(p.t)), p.hy - MO_L.tor * Math.cos(rad(p.t))];
+  // 옆모습(오른쪽을 봐요)과 앞모습의 기본 자세. a·b 손, l·r 발목, e·k 팔꿈치·무릎이 굽는 쪽, lt·rt 발끝 방향
+  const MO_S = { hx: 98, hy: 77.3, t: 0, n: 0, ar: 0, sw: 0, hw: 0, ax: 102, ay: 74, bx: 96, by: 74, ae: -1, be: -1, lx: 99, ly: 127, rx: 97, ry: 127, lk: 1, rk: 1, lt: 90, rt: 90 };
+  const MO_F = { hx: 100, hy: 77.4, t: 0, n: 0, ar: 0, sw: 11, hw: 6, ax: 84, ay: 74, bx: 116, by: 74, ae: -1, be: 1, lx: 92, ly: 127, rx: 108, ry: 127, lk: -1, rk: 1, lt: 255, rt: 105 };
+  const mS = o => ({ ...MO_S, ...o }), mF = o => ({ ...MO_F, ...o });
+  // 엎드린 자세: 발목(또는 무릎)과 어깨를 곧게 이어요
+  function moLine(fx, fy, sy, hand, knee, o) {
+    const len = knee ? MO_L.th + MO_L.tor : MO_L.th + MO_L.sh + MO_L.tor, leg = len - MO_L.tor, dy = sy - fy, dx = Math.sqrt(len * len - dy * dy), ux = dx / len, uy = dy / len;
+    const hx = fx + ux * leg, hy = fy + uy * leg, t = Math.atan2(ux, -uy) * 180 / Math.PI;
+    const f = knee ? { lx: fx - 23, ly: fy - 9, rx: fx - 23, ry: fy - 9, lt: 285, rt: 285 } : { lx: fx, ly: fy, rx: fx, ry: fy, lk: 0, rk: 0, lt: 165, rt: 165 };
+    return mS({ hx, hy, t, n: t + 6, ax: hand[0], ay: hand[1], bx: hand[0] - 3, by: hand[1], ...f, ...o });
+  }
+  const moArm = (p, a, o = 36) => { const s = moSh(p); return { ax: s[0] + o * Math.sin(rad(a)), ay: s[1] - o * Math.cos(rad(a)), bx: s[0] + o * Math.sin(rad(a - 10)), by: s[1] - o * Math.cos(rad(a - 10)) }; };
+  const MO_LIE = { hx: 108, hy: 124, t: -90, n: -88, ax: 104, ay: 117, bx: 102, by: 119, ae: 1, be: 1, lx: 142, ly: 127, rx: 139, ry: 127 };
+  const MO_ALL4 = { hx: 86, hy: 102, t: 72, n: 76, ax: 126, ay: 128, bx: 122, by: 128, lx: 61, ly: 126, rx: 59, ry: 126, lt: 270, rt: 270 };
+  const moFront = (up, out, hop, o) => { const a = 12 + up * 150, dr = 49.5 - Math.sqrt(49.5 ** 2 - (22 * out) ** 2), y = 40 - hop + dr; return mF({ hy: 77.5 - hop + dr, lx: 94 - out * 22, rx: 106 + out * 22, ly: 127 - hop, ry: 127 - hop, ax: 89 - 37 * Math.sin(rad(a)), ay: y - 2.5 + 37 * Math.cos(rad(a)), bx: 111 + 37 * Math.sin(rad(a)), by: y - 2.5 + 37 * Math.cos(rad(a)), ...o }); };
+  const moBend = s => { const p = mF({ t: 20 * s, n: 26 * s, lk: -.6, rk: .6 }), h = moSh(p), up = [h[0] + 20 * s, h[1] - 31], low = [100 + 17 * s, 76]; return s > 0 ? { ...p, ax: up[0], ay: up[1], ae: -1, bx: low[0], by: low[1], be: 1 } : { ...p, bx: up[0], by: up[1], be: 1, ax: low[0], ay: low[1], ae: -1 }; };
+  const MX_G = [["warm", "준비 운동", "몸을 먼저 데워요"], ["power", "기본 근력", "집에서 맨몸으로 해요"], ["jump", "점프", "쿵쿵 울려서 낮이나 밖에서 하기 좋아요"], ["stretch", "스트레칭과 자세", "몸을 길게 펴고 천천히 숨 쉬어요"]];
+  // h 하는 법, x 조심할 것, f [멈추는 시간, 자세], fn 계속 움직이는 동작(at 은 시작·끝 그림)
+  const EX = {
+    march: { n: "제자리 걷기", b: "온몸", g: "warm", h: ["무릎을 번갈아 들어요", "팔을 앞뒤로 크게 흔들어요"], x: "쿵쿵 딛지 않고 살살 디뎌요",
+      m: { per: 1500, at: [0, .25], fn: u => { const s = Math.sin(u * 6.283), l = Math.max(0, s), r = Math.max(0, -s); return mS({ lx: 99 + 11 * l, ly: 127 - 25 * l, rx: 97 + 11 * r, ry: 127 - 25 * r, lt: 90 + 15 * l, rt: 90 + 15 * r, ax: 98 - 17 * s, ay: 67, bx: 98 + 17 * s, by: 67 }); } } },
+    arms: { n: "팔 크게 돌리기", b: "어깨", g: "warm", h: ["팔을 쭉 펴고 큰 원을 그려요", "반쯤 지나면 반대로 돌려요"], x: "어깨를 으쓱 올리지 않아요",
+      m: { per: 2600, at: [0, .4], fn: u => { const p = mS({}), v = moArm(p, 180 - u * 360); return { ...p, ...v, ae: 0, be: 0 }; } } },
+    push: { n: "팔굽혀펴기", b: "가슴·팔", g: "power", h: ["손은 어깨보다 조금 넓게 짚어요", "머리부터 발까지 곧게 펴고 내려가요"], x: "허리가 아래로 처지지 않게 해요",
+      m: { w: 4.2, f: [[1500, moLine(38, 121, 90.4, [126, 128])], [1400, moLine(38, 121, 115, [126, 128])]] },
+      e: { n: "무릎 대고 팔굽혀펴기", h: ["무릎을 바닥에 대고 손을 짚어요", "머리부터 무릎까지 곧게 펴고 내려가요"], m: { w: 4.2, f: [[1500, moLine(62, 125, 92, [119, 128], true)], [1400, moLine(62, 125, 115, [119, 128], true)]] } } },
+    squat: { n: "스쿼트", b: "허벅지·엉덩이", g: "power", h: ["발을 어깨너비로 벌리고 서요", "엉덩이를 뒤로 빼면서 앉았다 일어나요"], x: "무릎이 안쪽으로 모이지 않게 해요",
+      m: { w: 4.2, f: [[1400, mS({})], [1500, mS({ hx: 79, hy: 105, t: 33, n: 14, ax: 137, ay: 70, bx: 134, by: 72 })]] },
+      e: { n: "의자에 앉았다 서기", h: ["안 밀리는 의자 앞에 서요", "살짝 앉았다가 바로 일어나요"], x: "의자에 털썩 앉지 않아요", m: { chair: 1, w: 4, f: [[1400, mS({})], [1500, mS({ hx: 74, hy: 104, t: 30, n: 12, ax: 129, ay: 71, bx: 126, by: 73 })]] } } },
+    plank: { n: "플랭크", b: "배·어깨", g: "power", h: ["팔꿈치를 어깨 바로 아래에 둬요", "배에 힘을 주고 편하게 숨 쉬어요"], x: "엉덩이가 처지거나 솟지 않게 해요",
+      m: { w: 2.5, f: [[1800, moLine(36, 121, 106, [143, 126])], [1800, moLine(36, 121, 107.5, [143, 126])]] },
+      e: { n: "무릎 대고 플랭크", h: ["무릎과 팔꿈치를 바닥에 대요", "머리부터 무릎까지 곧게 버텨요"], m: { w: 2.5, f: [[1800, moLine(60, 125, 106, [141, 126], true)], [1800, moLine(60, 125, 107.5, [141, 126], true)]] } } },
+    situp: { n: "윗몸 말아 올리기", b: "배", g: "power", h: ["누워서 무릎을 세워요", "손이 무릎 쪽으로 갈 만큼만 올라와요"], x: "목을 손으로 당기지 않아요",
+      m: { w: 4, f: [[1400, mS(MO_LIE)], [1400, mS({ ...MO_LIE, t: -58, n: -34, ar: 7, ax: 119, ay: 106, bx: 116, by: 108 })]] },
+      e: { n: "머리와 어깨만 들기", h: ["누워서 무릎을 세워요", "어깨가 살짝 뜰 만큼만 올라와요"], m: { w: 4, f: [[1400, mS(MO_LIE)], [1400, mS({ ...MO_LIE, t: -76, n: -50, ar: 5, ax: 110, ay: 113, bx: 108, by: 115 })]] } } },
+    bridge: { n: "엉덩이 들어 올리기", b: "엉덩이·허벅지 뒤", g: "power", h: ["누워서 무릎을 세워요", "발로 밀어 엉덩이를 들고 잠깐 멈춰요"], x: "허리를 너무 꺾지 않아요",
+      m: { w: 4, f: [[1300, mS({ hx: 102, hy: 124, t: -90, n: -88, ax: 99, ay: 128, bx: 97, by: 128, ae: 0, be: 0, lx: 131, ly: 127, rx: 128, ry: 127 })], [1700, mS({ hx: 98.5, hy: 106.5, t: -116, n: -92, ax: 99, ay: 128, bx: 97, by: 128, ae: 0, be: 0, lx: 131, ly: 127, rx: 128, ry: 127 })]] } },
+    lunge: { n: "런지", b: "허벅지·엉덩이", g: "power", h: ["한 발을 뒤로 길게 딛고 앉아요", "앞발로 밀며 일어나 발을 바꿔요"], x: "앞 무릎이 발끝보다 많이 나가지 않게 해요",
+      m: { w: 4.6, f: [[1000, mS({ ax: 103, ay: 74 })], [1300, mS({ hx: 86, hy: 101, t: 4, n: 2, lx: 106, rx: 55, ry: 121, rt: 150, ax: 96, ay: 86, bx: 78, by: 84 })], [1000, mS({})], [1300, mS({ hx: 86, hy: 101, t: 4, n: 2, rx: 106, lx: 55, ly: 121, lt: 150, ax: 78, ay: 84, bx: 96, by: 86 })]] },
+      e: { n: "벽 짚고 얕은 런지", h: ["벽을 짚고 한 발을 뒤로 딛어요", "조금만 앉았다가 일어나 발을 바꿔요"], m: { wall: 1, w: 4.4, f: [[1000, mS({ ax: 133, ay: 42, bx: 133, by: 46 })], [1300, mS({ hx: 92, hy: 88, t: 2, n: 0, lx: 108, rx: 64, ry: 122, rt: 145, ax: 133, ay: 48, bx: 133, by: 52 })], [1000, mS({ ax: 133, ay: 42, bx: 133, by: 46 })], [1300, mS({ hx: 92, hy: 88, t: 2, n: 0, rx: 108, lx: 64, ly: 122, lt: 145, ax: 133, ay: 48, bx: 133, by: 52 })]] } } },
+    jack: { n: "팔벌려뛰기", b: "온몸", g: "jump", h: ["뛰면서 팔과 다리를 함께 벌려요", "다시 뛰면서 모아요"], x: "무릎을 쭉 편 채로 착지하지 않아요",
+      m: { per: 1300, at: [0, .5], fn: u => { const s = (1 - Math.cos(u * 6.283)) / 2; return moFront(s, s, 7 * Math.abs(Math.sin(u * 6.283))); } },
+      e: { n: "한 발씩 옆으로 딛기", quiet: 1, h: ["뛰지 않고 한 발만 옆으로 디뎌요", "팔을 올렸다 내리며 발을 바꿔요"], x: "발을 쿵 내려놓지 않아요", m: { w: 7, f: [[750, moFront(0, 0, 0)], [750, { ...moFront(1, 0, 0), lx: 72, hx: 97, hy: 80 }], [750, moFront(0, 0, 0)], [750, { ...moFront(1, 0, 0), rx: 128, hx: 103, hy: 80 }]] } } },
+    hop: { n: "제자리 점프", b: "다리", g: "jump", h: ["무릎을 살짝 굽혔다가 위로 뛰어요", "발 앞쪽부터 부드럽게 내려와요"], x: "착지할 때 무릎을 굽혀 충격을 줄여요",
+      m: { w: 10, e: 2, f: [[700, mS({})], [420, mS({ hx: 86, hy: 94, t: 26, n: 14, ax: 82, ay: 88, bx: 80, by: 86 })], [380, mS({ hy: 64, ly: 113, ry: 113, lt: 140, rt: 140, ax: 106, ay: -12, bx: 102, by: -13 })], [500, mS({ hx: 88, hy: 91, t: 22, n: 12, ax: 122, ay: 74, bx: 119, by: 76 })]] },
+      e: { n: "발뒤꿈치 들기", quiet: 1, h: ["똑바로 서서 뒤꿈치를 올려요", "잠깐 멈췄다가 천천히 내려요"], x: "몸이 앞으로 쏠리지 않게 해요", m: { w: 5, f: [[1100, mS({})], [1200, mS({ hy: 71, ly: 120.5, ry: 120.5, lt: 135, rt: 135, ay: 67, by: 67 })]] } } },
+    rope: { n: "줄 없이 줄넘기", b: "종아리", g: "jump", h: ["손목으로 줄을 돌리는 흉내를 내요", "발 앞쪽으로 낮고 가볍게 뛰어요"], x: "높이 뛰지 않아도 돼요",
+      m: { per: 620, at: [0, .5], fn: u => { const h = 8 * Math.max(0, Math.sin(u * 6.283)), c = Math.cos(u * 6.283) * 4, s = Math.sin(u * 6.283) * 4; return mF({ hy: 77.8 - h, lk: -.6, rk: .6, lx: 95, rx: 105, ly: 127 - h, ry: 127 - h, ax: 72 + c, ay: 66 - h + s, bx: 128 - c, by: 66 - h + s }); } } },
+    reach: { n: "기지개 켜기", b: "온몸", g: "stretch", h: ["두 손을 머리 위로 길게 뻗어요", "숨을 내쉬며 천천히 내려요"], x: "허리를 뒤로 꺾지 않아요",
+      m: { w: 3.2, f: [[1200, mF({})], [2400, mF({ hy: 73.3, ax: 96, ay: -3, bx: 104, by: -3, ae: -1, be: 1, ly: 123, ry: 123 })]] } },
+    side: { n: "옆구리 늘이기", b: "옆구리", g: "stretch", h: ["한 팔을 들고 옆으로 천천히 기울여요", "잠깐 멈췄다가 반대쪽도 해요"], x: "몸이 앞으로 숙여지지 않게 해요",
+      m: { w: 3, e: 1, f: [[900, mF({})], [2100, moBend(1)], [900, mF({})], [2100, moBend(-1)]] } },
+    neck: { n: "목 옆으로 늘이기", b: "목", g: "stretch", h: ["귀를 어깨 쪽으로 천천히 기울여요", "20초쯤 뒤에 반대쪽도 해요"], x: "손으로 세게 누르지 않아요",
+      m: { w: 3, f: [[800, mF({})], [2000, mF({ n: 32 })], [800, mF({})], [2000, mF({ n: -32 })]] } },
+    chest: { n: "가슴 펴기", b: "가슴·어깨", g: "stretch", h: ["등 뒤에서 두 손을 맞잡아요", "어깨를 뒤로 모으며 가슴을 펴요"], x: "턱을 들지 않고 앞을 봐요",
+      m: { w: 3, f: [[1200, mS({ ax: 82, ay: 74, bx: 81, by: 75, t: 4, n: 8 })], [2200, mS({ ax: 69, ay: 60, bx: 68, by: 61, t: -3, n: 0, ar: -5, hx: 99 })]] } },
+    cat: { n: "고양이 자세", b: "등", g: "stretch", h: ["네발로 엎드려 등을 둥글게 말아요", "숨을 마시며 등을 천천히 내려요"], x: "팔꿈치를 꽉 잠그지 않아요",
+      m: { w: 3, f: [[1900, mS({ ...MO_ALL4, ar: -7, n: 58 })], [1900, mS({ ...MO_ALL4, ar: 20, n: 128 })]] } },
+    cobra: { n: "엎드려 상체 들기", b: "배·허리", g: "stretch", h: ["엎드려서 손을 가슴 옆에 놓아요", "배는 바닥에 두고 가슴을 천천히 들어요"], x: "허리가 아프면 낮게만 들어요",
+      m: { w: 3, f: [[1300, mS({ hx: 92, hy: 125, t: 89, n: 88, ax: 127, ay: 129, bx: 125, by: 129, lx: 42, ly: 127, rx: 42, ry: 127, lt: 272, rt: 272 })], [2300, mS({ hx: 92, hy: 125, t: 47, n: 24, ar: -10, ax: 126, ay: 129, bx: 123, by: 129, lx: 42, ly: 127, rx: 42, ry: 127, lt: 272, rt: 272 })]] },
+      e: { n: "팔꿈치 대고 상체 들기", h: ["팔꿈치를 어깨 아래에 대요", "가슴을 살짝 들고 편하게 숨 쉬어요"], m: { w: 3, f: [[1300, mS({ hx: 92, hy: 125, t: 73, n: 76, ax: 148, ay: 127, bx: 146, by: 127, lx: 42, ly: 127, rx: 42, ry: 127, lt: 272, rt: 272 })], [2300, mS({ hx: 92, hy: 125, t: 64, n: 36, ar: -6, ax: 147, ay: 127, bx: 145, by: 127, lx: 42, ly: 127, rx: 42, ry: 127, lt: 272, rt: 272 })]] } } },
+    fold: { n: "앉아서 앞으로 숙이기", b: "허벅지 뒤", g: "stretch", h: ["다리를 펴고 앉아 천천히 숙여요", "당기는 느낌이 들면 거기서 멈춰요"], x: "반동을 주며 누르지 않아요",
+      m: { w: 2.8, f: [[1200, mS({ hx: 70, hy: 123, t: 4, n: 4, ax: 90, ay: 112, bx: 88, by: 113, lx: 120, ly: 126, rx: 119, ry: 126, lt: 12, rt: 12 })], [2400, mS({ hx: 70, hy: 123, t: 54, n: 72, ar: 7, ax: 124, ay: 116, bx: 121, by: 117, lx: 120, ly: 126, rx: 119, ry: 126, lt: 12, rt: 12 })]] } },
+    fly: { n: "나비 자세", b: "허벅지 안쪽", g: "stretch", h: ["앉아서 두 발바닥을 맞대요", "무릎을 편하게 아래로 내려요"], x: "무릎을 억지로 누르지 않아요",
+      m: { w: 3.5, f: [[1100, mF({ hx: 100, hy: 113, lx: 92, ly: 126, rx: 108, ry: 126, ax: 95, ay: 124, bx: 105, by: 124, lt: 90, rt: 270 })], [1500, mF({ hx: 100, hy: 113, lx: 98, ly: 127, rx: 102, ry: 127, ax: 96, ay: 125, bx: 104, by: 125, lt: 90, rt: 270 })]] } },
+    hug: { n: "누워서 무릎 안기", b: "허리·엉덩이", g: "stretch", h: ["누워서 무릎을 가슴 쪽으로 당겨요", "두 손으로 안고 편하게 숨 쉬어요"], x: "머리를 들지 않아요",
+      m: { w: 3, f: [[1100, mS(MO_LIE)], [2400, mS({ ...MO_LIE, hx: 107, lx: 115, ly: 103, rx: 113, ry: 104, lt: 60, rt: 60, ax: 98, ay: 106, bx: 96, by: 107 })]] } }
+  };
+  const EX_ALIAS = { core: "my", jump: "grow" }, MUST_MIN = 3, MX_SEC = [20, 30, 40];
+  const MX_DEF = { ids: ["push", "squat", "plank", "situp", "reach", "fold"], must: ["push", "squat", "plank"], easy: [], sec: 30, sets: 1 };
+  const exOf = (id, easy) => { const x = EX[id]; return easy && x.e ? { ...x, ...x.e } : x; };
+  const exLoud = (id, easy) => EX[id].g === "jump" && !(easy && EX[id].e && EX[id].e.quiet);
+  function normMoves(v) {   // 고른 적이 없으면 null (동기화할 것도 없어요)
+    if (!v || typeof v !== "object" || !Array.isArray(v.ids)) return null;
+    const known = a => [...new Set(Array.isArray(a) ? a : [])].filter(x => typeof x === "string" && Object.hasOwn(EX, x) && x !== "march"), ids = known(v.ids);
+    if (ids.length < MUST_MIN) return null;
+    const must = known(v.must).filter(x => ids.includes(x));
+    for (const x of [...MX_DEF.must, ...ids]) if (must.length < MUST_MIN && ids.includes(x) && !must.includes(x)) must.push(x);
+    return { ids: Object.keys(EX).filter(x => ids.includes(x)), must: Object.keys(EX).filter(x => must.includes(x)), easy: known(v.easy).filter(x => EX[x].e), sec: MX_SEC.includes(+v.sec) ? +v.sec : 30, sets: Math.min(3, Math.max(1, Math.round(+v.sets) || 1)) };
+  }
+  const mxCfg = () => S.moves || MX_DEF;
+  const isEasy = id => mxCfg().easy.includes(id);
+  function mySteps(c) {   // 준비 운동 → 근력·점프(세트만큼) → 스트레칭
+    const of = g => Object.keys(EX).filter(x => c.ids.includes(x) && g.includes(EX[x].g)).map(x => [x, c.sec]);
+    return [["march", 40], ...of(["warm"]), ...Array(c.sets).fill(of(["power", "jump"])).flat(), ...of(["stretch"])];
+  }
   const ROUTINES = [
-    { id: "core", n: "5분 코어", d: "배와 허리 힘 기르기", s: [["플랭크", 30, "몸을 일자로, 숨은 편하게"], ["데드버그", 40, "허리를 바닥에 붙이고 천천히"], ["버드독", 40, "반대쪽 팔과 다리를 길게"], ["브리지", 40, "엉덩이를 들고 2초 멈추기"], ["왼쪽 사이드 플랭크", 20, "무릎을 대도 괜찮아요"], ["오른쪽 사이드 플랭크", 20, "무릎을 대도 괜찮아요"], ["아기 자세", 40, "등을 둥글게 풀어요"]] },
-    { id: "full", n: "전신 루틴", d: "다리부터 상체까지", s: [["제자리 걷기", 60, "팔을 크게 흔들어요"], ["스쿼트", 40, "의자에 앉듯이 천천히"], ["무릎 대고 푸시업", 40, "할 수 있는 만큼만"], ["뒤로 런지", 40, "좌우 번갈아 가며"], ["플랭크", 30, "엉덩이가 처지지 않게"], ["브리지", 40, "발바닥으로 밀어요"], ["스쿼트", 40, "무릎은 발끝 방향으로"], ["버드독", 40, "흔들리면 천천히"], ["전신 스트레칭", 60, "위로 길게 뻗어요"]] },
-    { id: "calm", n: "자기 전 스트레칭", d: "몸 풀고 편하게 자기", s: [["목 옆으로 늘이기", 40, "좌우 20초씩"], ["어깨 돌리기", 30, "크게 천천히"], ["고양이 자세", 40, "등을 말았다 펴요"], ["허벅지 뒤 늘이기", 60, "좌우 30초씩"], ["나비 자세", 40, "무릎을 억지로 누르지 않기"], ["누워서 무릎 안기", 40, "허리를 편하게"]] }
+    { id: "my", n: "내 운동", d: "", get s() { return mySteps(mxCfg()); } },
+    { id: "full", n: "전신 운동", d: "다리부터 상체까지", s: [["march", 60], ["arms", 30], ["squat", 40], ["push", 30], ["lunge", 40], ["plank", 30], ["squat", 40], ["situp", 30], ["bridge", 40], ["reach", 30], ["fold", 40]] },
+    { id: "grow", n: "스트레칭과 점프", d: "몸을 쭉 펴고 가볍게 뛰기", s: [["march", 60], ["arms", 30], ["jack", 30], ["hop", 20], ["rope", 30], ["reach", 40], ["side", 40], ["chest", 30], ["cobra", 30], ["cat", 40], ["fold", 40]] },
+    { id: "calm", n: "자기 전 스트레칭", d: "몸 풀고 편하게 자기", s: [["neck", 40], ["chest", 30], ["side", 40], ["cat", 40], ["fold", 60], ["fly", 40], ["hug", 40]] }
   ];
-  const RT_REST = 8, rtMin = r => Math.round((r.s.reduce((a, x) => a + x[1], 0) + (r.s.length - 1) * RT_REST) / 60);
+  const routine = id => ROUTINES.find(r => r.id === (EX_ALIAS[id] || id));
+  const restOf = (a, b) => EX[a].g === "stretch" || EX[b].g === "stretch" ? 8 : 15;   // 힘든 동작 사이에는 더 쉬어요
+  const stepMin = s => Math.max(1, Math.round(s.reduce((t, x, i) => t + x[1] + (i ? restOf(s[i - 1][0], x[0]) : 0), 0) / 60)), rtMin = r => stepMin(r.s);
+
+  // ----- 움직이는 그림 -----
+  function moBones(p) {
+    const [sx, sy] = moSh(p), d = [Math.sin(rad(p.t)), -Math.cos(rad(p.t))], f = v => Math.round(v * 10) / 10;
+    const ik = (x, y, tx, ty, l1, l2, k) => {   // 손·발 위치에서 팔꿈치·무릎을 구해요
+      let dx = tx - x, dy = ty - y, q = Math.hypot(dx, dy) || .01; const m = Math.min(q, l1 + l2 - .2); dx /= q; dy /= q;
+      const a = (l1 * l1 - l2 * l2 + m * m) / (2 * m), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)) * k;
+      return [x + dx * a + dy * h, y + dy * a - dx * h, x + dx * m, y + dy * m];
+    };
+    const arm = (s, tx, ty, k) => { const x = sx - d[1] * p.sw * s, y = sy + d[0] * p.sw * s, j = ik(x, y, tx, ty, MO_L.ua, MO_L.fa, k); return `M${f(x)} ${f(y)}L${f(j[0])} ${f(j[1])}L${f(j[2])} ${f(j[3])}`; };
+    const leg = (s, tx, ty, k, toe) => { const x = p.hx - d[1] * p.hw * s, y = p.hy + d[0] * p.hw * s, j = ik(x, y, tx, ty, MO_L.th, MO_L.sh, k), L = 9 - p.sw * .3; return `M${f(x)} ${f(y)}L${f(j[0])} ${f(j[1])}L${f(j[2])} ${f(j[3])}L${f(j[2] + L * Math.sin(rad(toe)))} ${f(j[3] - L * Math.cos(rad(toe)))}`; };
+    const tor = s => {   // 몸통 옆선 (앞모습에서는 어깨가 넓어요)
+      const a = p.sw * .68 * s, b = p.hw * .7 * s, H = [p.hx - d[1] * b, p.hy + d[0] * b], T = [sx - d[1] * a, sy + d[0] * a], C = [(H[0] + T[0]) / 2 + d[1] * p.ar, (H[1] + T[1]) / 2 - d[0] * p.ar], [A, B] = s > 0 ? [H, T] : [T, H];
+      return `M${f(A[0])} ${f(A[1])}Q${f(C[0])} ${f(C[1])} ${f(B[0])} ${f(B[1])}`;
+    };
+    const hx = sx + 16 * Math.sin(rad(p.n)), hy = sy - 16 * Math.cos(rad(p.n)), face = 1 - p.sw / 11;
+    return { far: arm(1, p.bx, p.by, p.be) + leg(1, p.rx, p.ry, p.rk, p.rt), near: leg(-1, p.lx, p.ly, p.lk, p.lt), hand: arm(-1, p.ax, p.ay, p.ae),
+      tor: tor(1) + tor(-1).replace("M", "L") + "Z", k: f(face),
+      head: [f(hx), f(hy)], nose: [f(hx + 8 * Math.cos(rad(p.n)) * face), f(hy + 8 * Math.sin(rad(p.n)) * face)] };
+  }
+  function moSVG(p, m, box) {
+    const b = moBones(p);
+    return `<svg class="mo-s" viewBox="${box || "0 -20 200 156"}" style="--k:${b.k}" aria-hidden="true"><path class="mo-g" d="M22 134H178"/>${m.chair ? '<path class="mo-p" d="M52 112H84M56 112V131M80 112V131M54 112V76"/>' : ""}${m.wall ? '<path class="mo-p" d="M140 8V131"/>' : ""}<path class="mo-f" d="${b.far}"/><path class="mo-t" d="${b.tor}"/><path class="mo-l" d="${b.near}"/><circle class="mo-n" cx="${b.nose[0]}" cy="${b.nose[1]}" r="2.6"/><circle class="mo-h" cx="${b.head[0]}" cy="${b.head[1]}" r="9"/><path class="mo-a" d="${b.hand}"/></svg>`;
+  }
+  const moStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moEnds = m => m.fn ? [m.fn(m.at[0]), m.fn(m.at[1])] : [m.f[0][1], m.f[m.e || 1][1]];
+  const moThumb = (id, easy) => { const m = exOf(id, easy).m, p = moEnds(m)[1]; return moSVG(p, m, moSh(p)[1] > 78 ? "16 62 150 78" : "36 -18 128 154"); };   // 누운 동작은 크게 당겨 보여 줘요
+  const moBox = m => moEnds(m).every(p => moSh(p)[1] > 70) ? "0 42 200 94" : "";   // 바닥에서 하는 동작은 위쪽 빈자리를 잘라요
+  // 시작 자세와 끝 자세를 나란히 보여 주는 멈춘 그림
+  const moPair = (id, easy) => { const m = exOf(id, easy).m, e = moEnds(m); return `<div class="mo-2">${e.map((p, i) => `<figure>${moSVG(p, m, moBox(m))}<figcaption>${i ? "이렇게" : "처음"}</figcaption></figure>`).join("")}</div>`; };
+  const moStage = (id, easy, slot) => moStill() ? moPair(id, easy) : `<div class="mo" data-mo="${id}" data-easy="${easy ? 1 : ""}" data-slot="${slot}"></div>`;
+  const moSims = new Map(); let moRaf = 0, moLast = 0;
+  function moTarget(s, now) {
+    const m = s.m, t = now - s.t0; if (m.fn) return m.fn(t % m.per / m.per);
+    const all = m.f.reduce((a, x) => a + x[0], 0); let u = t % all; for (const x of m.f) { if (u < x[0]) return x[1]; u -= x[0]; } return m.f[0][1];
+  }
+  function moScan() {   // 그림은 지금 모양에서 스프링으로 이어져요. 중간에 바꿔도 끊기지 않아요
+    const live = new Set();
+    document.querySelectorAll(".mo").forEach(el => {
+      const slot = el.dataset.slot, k = el.dataset.mo + "|" + el.dataset.easy, m = exOf(el.dataset.mo, el.dataset.easy).m; live.add(slot);
+      let s = moSims.get(slot);
+      if (!s) { const p = moEnds(m)[0]; s = { cur: { ...p }, vel: Object.fromEntries(Object.keys(p).map(x => [x, 0])) }; moSims.set(slot, s); }
+      if (s.k !== k) { s.k = k; s.m = m; s.t0 = performance.now(); s.soft = s.el ? 1 : 0; }
+      if (s.el !== el || s.dk !== k) { s.el = el; s.dk = k; el.innerHTML = moSVG(s.cur, m, slot === "rt" ? "" : moBox(m)); s.ps = [".mo-f", ".mo-t", ".mo-l", ".mo-a", ".mo-h", ".mo-n"].map(q => el.querySelector(q)); s.svg = el.firstChild; }
+    });
+    [...moSims.keys()].forEach(k => live.has(k) || moSims.delete(k));
+    if (moSims.size && !moRaf) { moLast = performance.now(); moRaf = requestAnimationFrame(moTick); }
+  }
+  function moTick(now) {
+    moRaf = 0; const dt = Math.min(.05, Math.max(0, (now - moLast) / 1000)); moLast = now;
+    for (const [k, s] of moSims) {
+      if (!s.el.isConnected || (k === "pick" && modalKind !== "mvpick")) {   // 닫은 창의 그림은 멈춰요
+        moSims.delete(k); continue; }
+      const to = moTarget(s, now), n = 4, h = dt / n; s.soft = Math.max(0, s.soft - dt / .6);
+      const w = (s.m.fn ? 26 : s.m.w || 5) * (1 - s.soft) + 7 * s.soft;
+      for (const q in to) for (let i = 0; i < n; i++) { s.vel[q] += (w * w * (to[q] - s.cur[q]) - 2 * w * s.vel[q]) * h; s.cur[q] += s.vel[q] * h; }
+      const b = moBones(s.cur), [f, t, l, a, hd, ns] = s.ps;
+      f.setAttribute("d", b.far); t.setAttribute("d", b.tor); s.svg.style.setProperty("--k", b.k); l.setAttribute("d", b.near); a.setAttribute("d", b.hand);
+      hd.setAttribute("cx", b.head[0]); hd.setAttribute("cy", b.head[1]); ns.setAttribute("cx", b.nose[0]); ns.setAttribute("cy", b.nose[1]);
+    }
+    if (moSims.size) moRaf = requestAnimationFrame(moTick);
+  }
+  const mxHow = x => `<ul class="mx-h">${x.h.map(t => `<li>${t}</li>`).join("")}<li class="x"><b>조심</b>${x.x}</li></ul>`;
+  // ----- 집에서 하는 운동 칸 -----
+  const GROW_NOTE = "이 운동으로 키가 더 커진다는 근거는 부족해요. 키는 유전 영향이 가장 크고, 잘 자고 잘 먹고 꾸준히 움직이는 게 성장에 중요해요.";
+  function homePanel() {
+    const c = mxCfg(), name = id => exOf(id, c.easy.includes(id)).n, top = c.must.slice(0, 2).map(name).join(", "), more = c.ids.length - Math.min(2, c.must.length);
+    const loud = r => r.s.some(x => exLoud(x[0], isEasy(x[0])));
+    const row = r => `<button type="button" class="mv-rt" data-act="mv-rt" data-id="${r.id}"><i>${ICON.play}</i><span><strong>${r.n}</strong><small>${r.id === "my" ? `${top}${more ? ` 외 ${more}개` : ""}` : r.d} · ${rtMin(r)}분</small><small class="${loud(r) ? "loud" : ""}">${loud(r) ? "뛰는 동작이 있어서 낮이 좋아요" : "뛰지 않아서 밤에도 조용해요"}</small></span></button>`;
+    return `<div class="panel"><div class="panel-title">집에서 하는 운동</div><div class="mv-my">${row(routine("my"))}<button type="button" class="ghost wide" data-act="mv-xopen">운동 고르기 · 하는 법 보기</button></div>${ROUTINES.slice(1).map(row).join("")}<div class="subnote mv-gr">${GROW_NOTE}</div></div>`;
+  }
+  // ----- 내 운동 고르기 -----
+  function openMoves() {
+    const c = mxCfg(); modalKind = "mvpick"; fs = { ids: new Set(c.ids), must: new Set(c.must), easy: new Set(c.easy), sec: c.sec, sets: c.sets, open: "" };
+    const row = (id, fix) => `<div class="mx" data-x="${id}"><button type="button" class="mx-n" data-act="mv-xo" aria-expanded="false"><span class="mx-th">${moThumb(id, false)}</span><span><strong></strong><small></small></span></button>${fix ? "<span></span>" : `<button type="button" class="mx-m" data-act="mv-xm"><span>필수</span></button>`}${fix ? `<span class="mx-c fix"><i>${ICON.check}</i></span>` : `<button type="button" class="mx-c" data-act="mv-xc" role="checkbox"><i>${ICON.check}</i></button>`}<div class="mx-d"><div></div></div></div>`;
+    const seg = (act, list, unit) => `<div class="cl-att" style="--c:var(--blue)">${list.map(n => `<button type="button" data-act="${act}" data-v="${n}">${n}${unit}</button>`).join("")}</div>`;
+    document.getElementById("modal-body").innerHTML = `<h2>내 운동 고르기</h2><div class="note">운동 이름을 누르면 하는 법이 움직이는 그림으로 나와요. ‘필수’로 정한 운동은 뺄 수 없고, 필수는 ${MUST_MIN}개 이상이어야 해요.</div>
+      <div class="mx-set"><div><span>한 동작</span>${seg("mv-xs", MX_SEC, "초")}</div><div><span>근력·점프</span>${seg("mv-xt", [1, 2, 3], "세트")}</div></div>
+      ${MX_G.map(([g, n, d]) => `<div class="mx-gt">${n}<small>${d}</small></div><div class="mx-l">${Object.keys(EX).filter(x => EX[x].g === g).map(x => row(x, x === "march")).join("")}</div>`).join("")}
+      <div class="subnote mv-gr">${GROW_NOTE}</div><div class="subnote mv-gr">새로 하는 동작은 ‘쉽게’부터 해요. 아프거나 어지러우면 바로 멈추고, 계속 아프면 부모님께 말해요.</div>
+      <div class="mx-ft"><div class="err" id="err"></div><div class="btns"><b id="mx-sum"></b><button type="button" class="ghost" data-act="mv-xr">처음대로</button><button type="button" class="primary" data-act="mv-xsave">저장</button></div></div>`;
+    mxPaint(); openModal();
+  }
+  const mxDraft = () => ({ ids: [...fs.ids], must: [...fs.must], easy: [...fs.easy], sec: fs.sec, sets: fs.sets });
+  function mxPaint() {
+    document.querySelectorAll(".mx").forEach(el => {
+      const id = el.dataset.x, fix = id === "march", on = fix || fs.ids.has(id), easy = fs.easy.has(id), x = exOf(id, easy), open = fs.open === id;
+      el.classList.toggle("on", on); el.classList.toggle("open", open);
+      el.querySelector("strong").textContent = x.n; el.querySelector("small").textContent = fix ? "항상 맨 처음에 해요" : x.b + (exLoud(id, easy) ? " · 뛰는 동작" : "");
+      const th = el.querySelector(".mx-th"); if (th.dataset.e !== String(easy)) { th.dataset.e = easy; th.innerHTML = moThumb(id, easy); }
+      el.querySelector(".mx-n").setAttribute("aria-expanded", open);
+      const c = el.querySelector("button.mx-c"), m = el.querySelector(".mx-m");
+      if (c) { c.setAttribute("aria-checked", on); c.setAttribute("aria-label", x.n + " 넣기"); }
+      if (m) { m.classList.toggle("on", fs.must.has(id)); m.setAttribute("aria-pressed", fs.must.has(id)); m.setAttribute("aria-label", x.n + " 필수로 정하기"); }
+      const d = el.querySelector(".mx-d > div");
+      if (open) d.innerHTML = `<div class="mx-i">${EX[id].e ? `<div class="cl-att" style="--c:var(--blue)"><button type="button" class="${easy ? "" : "on"}" data-act="mv-xe" data-v="" aria-pressed="${!easy}">기본</button><button type="button" class="${easy ? "on" : ""}" data-act="mv-xe" data-v="1" aria-pressed="${easy}">쉽게</button></div>` : ""}${moStage(id, easy, "pick")}${mxHow(x)}</div>`;
+      else if (d.firstChild && !d.dataset.out) { d.dataset.out = 1; setTimeout(() => { delete d.dataset.out; if (fs && fs.open === id) return; d.textContent = ""; }, 460); d.querySelectorAll(".mo").forEach(v => { v.classList.remove("mo"); v.style.cssText = "width:min(300px,76vw);margin:0 auto"; }); }
+    });
+    for (const [act, v] of [["mv-xs", fs.sec], ["mv-xt", fs.sets]]) document.querySelectorAll(`[data-act="${act}"]`).forEach(b => { b.classList.toggle("on", +b.dataset.v === v); b.setAttribute("aria-pressed", +b.dataset.v === v); });
+    const s = mySteps(mxDraft()); document.getElementById("mx-sum").textContent = `운동 ${fs.ids.size + 1}개 · 약 ${stepMin(s)}분`;
+    document.getElementById("err").textContent = ""; moScan();
+  }
+  function mxSee(row) {   // 펼친 그림이 아래 저장 줄에 가리지 않게 살짝 올려요
+    const sh = row.closest(".sheet"), ft = sh && sh.querySelector(".mx-ft"); if (!ft || !row.classList.contains("open")) return;
+    const r = row.getBoundingClientRect(), box = sh.getBoundingClientRect(), need = 68 + row.querySelector(".mx-i").offsetHeight, room = box.height - ft.offsetHeight - 16;
+    const by = Math.min(r.top - box.top - 12, r.top - box.top + Math.min(need, room) - room); if (by > 4) sh.scrollBy({ top: by, behavior: moStill() ? "auto" : "smooth" });
+  }
+  function mxClick(a, el) {
+    if (a === "mv-xopen") return openMoves();
+    if (modalKind !== "mvpick" || !fs) return;
+    const row = el.closest(".mx"), id = row && row.dataset.x, name = id && exOf(id, fs.easy.has(id)).n;
+    if (a === "mv-xo") { fs.open = fs.open === id ? "" : id; mxPaint(); if (fs.open) { mxSee(row); setTimeout(() => mxSee(row), 480); } return; }
+    if (a === "mv-xc") {
+      if (fs.ids.has(id)) { if (fs.must.has(id)) return toast(`${name}은(는) 필수예요. 빼려면 ‘필수’를 먼저 꺼요`.replace("은(는)", josa(name))); fs.ids.delete(id); } else fs.ids.add(id);
+    } else if (a === "mv-xm") {
+      if (fs.must.has(id)) { if (fs.must.size <= MUST_MIN) return toast(`필수는 ${MUST_MIN}개 이상이어야 해요. 다른 운동을 먼저 필수로 정해요`); fs.must.delete(id); } else fs.must.add(id);
+    } else if (a === "mv-xe") { if (el.dataset.v) fs.easy.add(id); else fs.easy.delete(id); }
+    else if (a === "mv-xs") fs.sec = +el.dataset.v; else if (a === "mv-xt") fs.sets = +el.dataset.v;
+    else if (a === "mv-xr") Object.assign(fs, { ids: new Set(MX_DEF.ids), must: new Set(MX_DEF.must), easy: new Set(), sec: MX_DEF.sec, sets: MX_DEF.sets });
+    else if (a === "mv-xsave") {
+      const v = normMoves(mxDraft()); if (!v || v.must.length < MUST_MIN) return setErr(`필수 운동을 ${MUST_MIN}개 이상 골라 주세요.`);
+      S.moves = v; save(); closeModal(); render(); toast("내 운동을 저장했어요"); return;
+    }
+    modalDirty = true; buzz(8); mxPaint();
+  }
+  const josa = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? "은" : "는"; };
+  // ----- 루틴 플레이어 -----
   let rt = null;
   function rtEl() { let e = document.getElementById("rtPlay"); if (!e) { e = document.createElement("div"); e.id = "rtPlay"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", "운동 루틴"); document.body.append(e); } return e; }
-  function rtStart(id) { const r = ROUTINES.find(x => x.id === id) || ROUTINES[0]; rt = { r, i: 0, rest: true, left: 5, len: 5, pause: false, at: Date.now(), did: 0 }; bigWake(true); rtDraw(); rtEl().querySelector("button")?.focus(); }
+  function rtStart(id) { const q = routine(id) || ROUTINES[0], r = { id: q.id, n: q.n, s: q.s }; rt = { r, i: 0, rest: true, left: 10, len: 10, pause: false, at: Date.now(), did: 0 }; bigWake(true); rtDraw(); rtEl().querySelector("button")?.focus(); }
   function rtStop() { rt = null; bigWake(false); const e = document.getElementById("rtPlay"); if (e) e.remove(); }
   function rtDraw() {
-    const s = rt.r.s[rt.i];
+    const s = rt.r.s[rt.i], id = s[0], easy = isEasy(id), x = exOf(id, easy), E = EX[id].e, set = rt.r.s.slice(0, rt.i + 1).filter(v => v[0] === id).length, sets = rt.r.s.filter(v => v[0] === id).length;
     rtEl().innerHTML = `<button class="modal-x" data-act="mv-rtx" aria-label="그만하기">${ICON.close}</button><div class="rt-d">${rt.r.s.map((_, i) => `<i class="${i < rt.i ? "d" : i === rt.i ? "on" : ""}"></i>`).join("")}</div>
-      <div class="rt-k">${rt.rest ? (rt.i ? "숨 고르기 · 다음" : "준비") : `${rt.i + 1} / ${rt.r.s.length}`}</div><div class="rt-n">${s[0]}</div><div class="rt-c" id="rt-c">${Math.ceil(rt.left)}</div><div class="rt-p"><i id="rt-p"></i></div><div class="rt-t">${s[2]}</div>
-      <div class="bt-ctl"><button class="bt-c main" data-act="mv-rtp" aria-label="${rt.pause ? "계속" : "일시정지"}">${rt.pause ? ICON.play : ICON.pause}</button><button class="bt-c rt-sk" data-act="mv-rtn">건너뛰기</button></div><div class="rt-w">아프면 바로 멈춰요</div>`;
-    rtTick(true);
+      <div class="rt-k">${rt.rest ? (rt.i ? "숨 고르기 · 다음" : "준비") : `${rt.i + 1} / ${rt.r.s.length}`}${sets > 1 ? `<em>${set}세트</em>` : ""}${rt.r.id === "my" && mxCfg().must.includes(id) ? "<em>필수</em>" : ""}</div><div class="rt-n">${x.n}</div>${moStage(id, easy, "rt")}<div class="rt-c" id="rt-c">${Math.ceil(rt.left)}</div><div class="rt-p"><i id="rt-p"></i></div>${mxHow(x)}
+      <div class="bt-ctl">${E ? `<button class="bt-c rt-sk${easy ? " on" : ""}" data-act="mv-rte" aria-pressed="${easy}">쉽게</button>` : '<span class="rt-sk"></span>'}<button class="bt-c main" data-act="mv-rtp" aria-label="${rt.pause ? "계속" : "일시정지"}">${rt.pause ? ICON.play : ICON.pause}</button><button class="bt-c rt-sk" data-act="mv-rtn">건너뛰기</button></div><div class="rt-w">아프면 바로 멈춰요</div>`;
+    moScan(); rtTick(true);
+  }
+  function rtEasy() {   // 하다가 힘들면 쉬운 동작으로. 다음에도 그대로예요
+    if (!rt) return; const id = rt.r.s[rt.i][0]; if (!EX[id].e) return;
+    const c = mxCfg(); S.moves = normMoves({ ...c, easy: c.easy.includes(id) ? c.easy.filter(x => x !== id) : [...c.easy, id] }); save(); buzz(8);
+    const y = rtEl().scrollTop; rtDraw(); rtEl().scrollTop = y; rtEl().querySelector('[data-act="mv-rte"]')?.focus({ preventScroll: true });
   }
   function rtNext(skip) {
     if (!rt) return;
     if (rt.rest) { rt.rest = false; rt.left = rt.len = rt.r.s[rt.i][1]; }
-    else { if (!skip) rt.did++; rt.i++; if (rt.i >= rt.r.s.length) return rtFinish(); rt.rest = true; rt.left = rt.len = RT_REST; }
+    else { if (!skip) rt.did++; rt.i++; if (rt.i >= rt.r.s.length) return rtFinish(); rt.rest = true; rt.left = rt.len = restOf(rt.r.s[rt.i - 1][0], rt.r.s[rt.i][0]); }
     rt.at = Date.now(); buzz(rt.rest ? 30 : 70); rtDraw();
   }
   function rtFinish() {
-    const r = rt.r, enough = rt.did >= Math.ceil(r.s.length / 2), k = key(today()); rtStop();
+    const r = rt.r, enough = rt.did >= Math.ceil(r.s.length / 2), k = key(today()); rtStop(); render();
     if (!enough) { toast("절반 이상 하면 기록돼요"); return; }
     S.homeWorkouts.push({ id: uid(), date: k, name: r.n, reps: 0, minutes: rtMin(r) }); if (!S.homeExercises.includes(r.n)) S.homeExercises.push(r.n);
-    save(); render(); if (S.move.goal && S.move.goal.homeOk) moveCheer(); else toast(`${r.n}을 기록했어요`);
+    save(); render(); if (S.move.goal && S.move.goal.homeOk) moveCheer(); else toast(`${r.n} ${rtMin(r)}분을 기록했어요`);
   }
   function rtTick(paint) {
     if (!rt) return; const n = Date.now(); if (!rt.pause && !paint) rt.left -= (n - rt.at) / 1000; rt.at = n;
@@ -6616,6 +6873,8 @@ ${base}
     else if (a === "mv-rtx") rtStop();
     else if (a === "mv-rtp") { rt.pause = !rt.pause; rt.at = Date.now(); rtDraw(); }
     else if (a === "mv-rtn") rtNext(true);
+    else if (a === "mv-rte") rtEasy();
+    else if (a.startsWith("mv-x")) mxClick(a, el);
     else if (a === "wk-day") openDay(el.dataset.k);
     else if (a === "wk-report") openReport();
   });
@@ -6660,7 +6919,7 @@ ${base}
 - {"type":"rename","kind":"category|subject|tile","from":"","to":""} / {"type":"update_dday","name":"","new_name":"","date":"YYYY-MM-DD","color":""}
 - {"type":"order_tiles","ids":["앞에 둘 타일 id"]} / {"type":"tile_size","id":"타일 id","size":"half|full"} (홈 배치)
 - {"type":"add_home_workout","name":"","reps":개수,"minutes":분,"date":"YYYY-MM-DD"}
-- {"type":"open","where":"home|tasks|plan|classes|exercise|settings"} (화면 열기) / {"type":"start_routine","id":"core|full|calm"} (운동 루틴 시작)
+- {"type":"open","where":"home|tasks|plan|classes|exercise|settings"} (화면 열기) / {"type":"start_routine","id":"my|full|grow|calm"} (집 운동 시작: my=직접 고른 내 운동, full=전신, grow=스트레칭과 점프, calm=자기 전 스트레칭)
 - {"type":"make_file","kind":"backup|calendar|csv"} (백업·캘린더·표 파일 만들기)`;
   const AI_RULES = `일하는 방식:
 1. 요청을 끝까지 스스로 해내세요. 필요한 작업을 한 번에 여러 개 실행하고, 결과를 보고 더 할 일이 남으면 "continue":true 로 두세요. 그러면 바뀐 기록과 결과를 다시 받아 이어서 할 수 있어요 (최대 ${AI_ROUNDS}단계).
@@ -6710,7 +6969,7 @@ ${base}
     if (type === "tile_size") { const id = String(a.id || ""); if (!tileName(id)) return fail("알 수 없는 타일이에요"), true; touchLS(); homeHalf[id] = a.size === "half"; saveHX(); ok(`${tileName(id)} 타일 ${a.size === "half" ? "작게" : "크게"}`); return true; }
     if (type === "add_home_workout") { const n = nstr(a.name, 40), r = Math.floor(num(a.reps) || 0), m = num(a.minutes) || 0; if (!n || !(r > 0 || m > 0)) return fail("운동 이름과 개수나 시간이 필요해요"), true; S.homeWorkouts.push({ id: uid(), date: okD(a.date) && a.date <= tk ? a.date : tk, name: n, reps: Math.max(0, r), minutes: Math.max(0, m) }); if (!S.homeExercises.includes(n)) S.homeExercises.push(n); ok(`홈 운동 기록: ${n}`); return true; }
     if (type === "open") { const T = { home: ["dash", "홈"], tasks: ["task", "할일"], plan: ["plan", "시간표"], classes: ["plan", "학원"], exercise: ["workout", "운동"], settings: ["", "설정"] }[a.where]; if (!T) return fail("그 화면을 찾지 못했어요"), true; (opts.after || []).push(() => { if (!T[0]) return showSettings(); tab = T[0]; planView = a.where === "classes" ? "class" : "day"; if (a.where === "exercise") workoutMode = "move"; animateNext = true; render(); window.scrollTo(0, 0); }); ok(`${T[1]} 화면 열기`); return true; }
-    if (type === "start_routine") { const r = ROUTINES.find(x => x.id === a.id); if (!r) return fail("루틴을 찾지 못했어요"), true; (opts.after || []).push(() => rtStart(r.id)); ok(`${r.n} 시작`); return true; }
+    if (type === "start_routine") { const r = routine(a.id); if (!r) return fail("루틴을 찾지 못했어요"), true; (opts.after || []).push(() => rtStart(r.id)); ok(`${r.n} 시작`); return true; }
     if (type === "make_file") { const k = a.kind, f = k === "backup" ? saveBackupFile : k === "calendar" ? () => { const t = buildICS(); return !!t && downloadFile("학원_운동_일정.ics", t, "text/calendar;charset=utf-8"); } : k === "csv" ? () => downloadFile(`습관할일_기록_${tk}.csv`, "\uFEFF" + toCSV(), "text/csv;charset=utf-8") : null; if (!f) return fail("만들 파일 종류를 알 수 없어요"), true; f() ? ok({ backup: "백업", calendar: "캘린더", csv: "표" }[k] + " 파일을 만들었어요") : fail("파일을 만들지 못했어요"); return true; }
     return false;
   }
@@ -6753,7 +7012,7 @@ ${base}
   }
 
   // ===== v5.6.0: 쓰다가 불편하던 것들 =====
-  const FORM_KINDS = ["habit", "task", "rule", "workout", "home-workout", "habit-day", "dday", "tile", "plblock", "move", "clsx", "clsb", "manual"];
+  const FORM_KINDS = ["habit", "task", "rule", "workout", "home-workout", "habit-day", "dday", "tile", "plblock", "move", "mvpick", "clsx", "clsb", "manual"];
   let modalDirty = false;
   modal.addEventListener("input", () => { modalDirty = true; });
   modal.addEventListener("click", e => { if (e.target.closest('[data-act="day"],[data-act="restday"],[data-act="plb-day"],[data-act="plb-preset"],[data-act="plb-color"],[data-act="pl-color"]')) modalDirty = true; });
@@ -7137,7 +7396,7 @@ ${base}
       merged[k] = mergeChanges(base[k], local[k], remote[k], () => { conflict = true; });
     }
     for (const k of LIFE_KEYS) {
-      const none = k === "move" ? { goal: null, log: {} } : k === "classDays" ? {} : [], b = base[k] ?? none;
+      const none = k === "move" ? { goal: null, log: {} } : k === "moves" ? null : k === "classDays" ? {} : [], b = base[k] ?? none;
       merged[k] = remote[k] === undefined ? local[k] : mergeChanges(b, local[k] ?? none, remote[k], () => { conflict = true; });
     }
     return conflict ? null : merged;
@@ -7370,7 +7629,7 @@ ${base}
     S = {
       habits: d.habits, categories: d.categories, subjects: d.subjects, tasks: d.tasks, rules: d.rules, workouts: d.workouts,
       settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, focusLog: d.focusLog, notes: d.notes, timer: null,
-      homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises, move: d.move, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
+      homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises, move: d.move, moves: d.moves, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
     };
     normalizeState();
     ddays = ddayClean(d.ddays);
