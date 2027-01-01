@@ -6679,7 +6679,8 @@ ${base}
   function moTick(now) {
     moRaf = 0; const dt = Math.min(.05, Math.max(0, (now - moLast) / 1000)); moLast = now;
     for (const [k, s] of moSims) {
-      if (!s.el.isConnected) { moSims.delete(k); continue; }
+      if (!s.el.isConnected || (k === "pick" && modalKind !== "mvpick")) {   // 닫은 창의 그림은 멈춰요
+        moSims.delete(k); continue; }
       const to = moTarget(s, now), n = 4, h = dt / n; s.soft = Math.max(0, s.soft - dt / .6);
       const w = (s.m.fn ? 26 : s.m.w || 5) * (1 - s.soft) + 7 * s.soft;
       for (const q in to) for (let i = 0; i < n; i++) { s.vel[q] += (w * w * (to[q] - s.cur[q]) - 2 * w * s.vel[q]) * h; s.cur[q] += s.vel[q] * h; }
