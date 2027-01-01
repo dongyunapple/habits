@@ -1236,9 +1236,9 @@ localStorage.setItem("habit-tracker-v4", JSON.stringify({ habits: [], categories
   .mx-d { grid-column:1/-1; display:grid; grid-template-rows:0fr; transition:grid-template-rows .45s var(--ease); } .mx.open .mx-d { grid-template-rows:1fr; } .mx-d > div { overflow:hidden; min-height:0; } .mx-i { padding:4px 16px 18px; } .mx-i .mx-h { margin-top:12px; } .mx-i .cl-att { margin:0 0 10px; }
   .mx-ft { position:sticky; bottom:calc(-24px - env(safe-area-inset-bottom,0px)); margin:18px -18px calc(-24px - env(safe-area-inset-bottom,0px)); padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px)); background:var(--mat); -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%); box-shadow:0 -.5px 0 var(--line); z-index:2; }
   .mx-ft .btns { margin:0; } .mx-ft b { flex:1; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; } .mx-ft .err:empty { display:none; }
-  #rtPlay { gap:10px; overflow-y:auto; justify-content:flex-start; padding-top:calc(env(safe-area-inset-top) + 24px); padding-bottom:calc(env(safe-area-inset-bottom) + 16px); } #rtPlay > :first-child + .rt-d { margin-top:auto; } #rtPlay > .rt-w { margin-bottom:auto; }
+  #rtPlay { gap:10px; overflow:hidden auto; justify-content:flex-start; padding-top:calc(env(safe-area-inset-top) + 24px); padding-bottom:calc(env(safe-area-inset-bottom) + 16px); } #rtPlay > :first-child + .rt-d { margin-top:auto; } #rtPlay > .rt-w { margin-bottom:auto; }
   #rtPlay .rt-d { max-width:calc(100vw - 130px); width:100%; justify-content:center; gap:4px; } #rtPlay .rt-d i { flex:1; max-width:22px; width:auto; }
-  #rtPlay .rt-k { margin-top:8px; } #rtPlay .rt-k em { font-style:normal; color:var(--blue); margin-left:6px; } #rtPlay .rt-n { font-size:27px; line-height:1.2; } #rtPlay .rt-c { font-size:64px; } #rtPlay .mx-h { width:min(320px,84vw); min-height:90px; align-content:start; } #rtPlay .bt-ctl { margin-top:6px; gap:14px; } #rtPlay .bt-c.main { width:76px; height:76px; } #rtPlay .rt-sk { width:96px; height:60px; padding:0; font-size:16px; border-radius:30px; } #rtPlay .rt-sk.on { background:var(--blue-soft); color:var(--blue); }
+  #rtPlay .rt-k { margin-top:8px; } #rtPlay .rt-k em { font-style:normal; color:var(--blue); margin-left:6px; } #rtPlay .rt-n { font-size:27px; line-height:1.2; } #rtPlay .rt-c { font-size:64px; } #rtPlay .mx-h { width:100%; max-width:320px; min-height:90px; align-content:start; } #rtPlay .bt-ctl { margin-top:6px; gap:14px; } #rtPlay .bt-c.main { width:76px; height:76px; } #rtPlay .rt-sk { width:96px; height:60px; padding:0; font-size:16px; border-radius:30px; } #rtPlay .rt-sk.on { background:var(--blue-soft); color:var(--blue); }
   @media (max-height:700px) { #rtPlay { gap:6px; } #rtPlay .mo { width:min(230px,62vw); } #rtPlay .rt-c { font-size:48px; } #rtPlay .rt-n { font-size:24px; } #rtPlay .rt-k { margin-top:2px; } }
   @media (min-width:744px) { .mx-ft { margin-left:-28px; margin-right:-28px; padding-left:28px; padding-right:28px; bottom:-28px; margin-bottom:-28px; } }
   @media (prefers-reduced-motion:reduce) { .mx-d, .mx-m span, .mx-c i, .mx-c .ico { transition:none; } }
@@ -6655,8 +6655,9 @@ ${base}
   const moStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const moEnds = m => m.fn ? [m.fn(m.at[0]), m.fn(m.at[1])] : [m.f[0][1], m.f[m.e || 1][1]];
   const moThumb = (id, easy) => { const m = exOf(id, easy).m, p = moEnds(m)[1]; return moSVG(p, m, moSh(p)[1] > 78 ? "16 62 150 78" : "36 -18 128 154"); };   // 누운 동작은 크게 당겨 보여 줘요
+  const moBox = m => moEnds(m).every(p => moSh(p)[1] > 70) ? "0 42 200 94" : "";   // 바닥에서 하는 동작은 위쪽 빈자리를 잘라요
   // 시작 자세와 끝 자세를 나란히 보여 주는 멈춘 그림
-  const moPair = (id, easy) => { const m = exOf(id, easy).m, e = moEnds(m); return `<div class="mo-2">${e.map((p, i) => `<figure>${moSVG(p, m)}<figcaption>${i ? "이렇게" : "처음"}</figcaption></figure>`).join("")}</div>`; };
+  const moPair = (id, easy) => { const m = exOf(id, easy).m, e = moEnds(m); return `<div class="mo-2">${e.map((p, i) => `<figure>${moSVG(p, m, moBox(m))}<figcaption>${i ? "이렇게" : "처음"}</figcaption></figure>`).join("")}</div>`; };
   const moStage = (id, easy, slot) => moStill() ? moPair(id, easy) : `<div class="mo" data-mo="${id}" data-easy="${easy ? 1 : ""}" data-slot="${slot}"></div>`;
   const moSims = new Map(); let moRaf = 0, moLast = 0;
   function moTarget(s, now) {
@@ -6670,7 +6671,7 @@ ${base}
       let s = moSims.get(slot);
       if (!s) { const p = moEnds(m)[0]; s = { cur: { ...p }, vel: Object.fromEntries(Object.keys(p).map(x => [x, 0])) }; moSims.set(slot, s); }
       if (s.k !== k) { s.k = k; s.m = m; s.t0 = performance.now(); s.soft = s.el ? 1 : 0; }
-      if (s.el !== el || s.dk !== k) { s.el = el; s.dk = k; el.innerHTML = moSVG(s.cur, m); s.ps = [".mo-f", ".mo-t", ".mo-l", ".mo-a", ".mo-h", ".mo-n"].map(q => el.querySelector(q)); s.svg = el.firstChild; }
+      if (s.el !== el || s.dk !== k) { s.el = el; s.dk = k; el.innerHTML = moSVG(s.cur, m, slot === "rt" ? "" : moBox(m)); s.ps = [".mo-f", ".mo-t", ".mo-l", ".mo-a", ".mo-h", ".mo-n"].map(q => el.querySelector(q)); s.svg = el.firstChild; }
     });
     [...moSims.keys()].forEach(k => live.has(k) || moSims.delete(k));
     if (moSims.size && !moRaf) { moLast = performance.now(); moRaf = requestAnimationFrame(moTick); }
