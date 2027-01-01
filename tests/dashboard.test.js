@@ -10,7 +10,13 @@ const STUB = {
     export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(window.__out ? null : a.currentUser)); return () => {}; };
     export class GoogleAuthProvider { setCustomParameters() {} }
     export const signInWithPopup = async () => { if (window.__out) throw Object.assign(new Error("blocked"), { code: "auth/test-blocked" }); return { user }; };
-    export const signOut = async () => {};`,
+    export const signOut = async () => {};
+    window.__calls = [];
+    export const EmailAuthProvider = { credential: (email, password) => ({ email, password }) };
+    export const linkWithCredential = async (u, c) => { window.__calls.push(["link", c.email, c.password]); };
+    export const updatePassword = async (u, pw) => { window.__calls.push(["update", pw]); };
+    export const reauthenticateWithPopup = async () => {};
+    export const signInWithEmailAndPassword = async (a, email, password) => { window.__calls.push(["signin", email, password]); if (password !== "right-pass-1") throw Object.assign(new Error("x"), { code: "auth/invalid-credential" }); return { user }; };`,
   "firebase-firestore": `window.__docs = window.__docs || {}; window.__writes = []; const subs = {};
     const snap = p => ({ exists: () => !!window.__docs[p], data: () => window.__docs[p] });
     export const getFirestore = () => ({});
@@ -144,10 +150,41 @@ const tests = {
   },
   async "태블릿: 로그인 실패 이유가 화면에 남아요"() {
     const { page, ctx } = await open("?tablet", { signedOut: true, clock: true });
-    await page.click("#db-login");
+    await page.click('#db-login [data-db="login"]');
     await page.clock.runFor(60000);
     assert.ok((await text(page, "#db-note")).includes("auth/test-blocked"));
     await ctx.close();
+  },
+  async "폰: 설정에서 태블릿 비밀번호를 만들어요"() {
+    const syncCfg = JSON.stringify({ mode: "google", uid: "u1", email: "a@example.com", deviceId: "phone", lastRev: 0 });
+    const { page, errors, ctx } = await open("", { ls: { "habit-tracker-sync": syncCfg, "habit-tracker-onboarded": "1", "habit-tracker-tutorial-v3": "1", "habit-tracker-v4": JSON.stringify(sample()) } });
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => showSettings());
+    await page.click("#modal-body >> text=계정·동기화");
+    await page.fill("#tpw", "short");
+    await page.click('[data-act="tpw-save"]');
+    assert.ok((await text(page, "#tpw-msg")).includes("8자"));
+    await page.fill("#tpw", "right-pass-1");
+    await page.click('[data-act="tpw-save"]');
+    await page.waitForSelector("text=만들었어요");
+    assert.deepStrictEqual(await page.evaluate(() => window.__calls), [["link", "a@example.com", "right-pass-1"]]);
+    assert.strictEqual(await page.inputValue("#tpw"), "");
+    assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("right-pass-1"));
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "태블릿: 이메일과 태블릿 비밀번호로 로그인해요"() {
+    const { page, errors, ctx } = await open("?tablet", { signedOut: true });
+    await page.fill("#db-email", "a@example.com");
+    await page.fill("#db-pass", "wrong-pass");
+    await page.press("#db-pass", "Enter");
+    await page.waitForSelector("text=맞지 않아요");
+    await page.fill("#db-pass", "right-pass-1");
+    await page.click("#db-form button");
+    await page.waitForTimeout(500);
+    assert.deepStrictEqual((await page.evaluate(() => window.__calls)).at(-1), ["signin", "a@example.com", "right-pass-1"]);
+    assert.strictEqual(await page.inputValue("#db-pass"), "");
+    assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("right-pass-1"));
+    assert.deepStrictEqual(errors, []); await ctx.close();
   },
   async "태블릿: live 권한이 없고 날씨가 안 되고 기록이 비어도 화면이 나와요"() {
     const empty = { ...sample(), habits: [], tasks: [], extraClasses: [], ddays: [] };

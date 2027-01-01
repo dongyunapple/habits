@@ -1243,7 +1243,10 @@
   #db-cities { position:absolute; inset:0; z-index:3; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; padding:24px; }
   #db-cities > div { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; width:min(640px,100%); max-height:100%; overflow-y:auto; }
   #db-note { color:#ff9f0a; font-size:14px; padding:0 24px; }
-  #dash #db-login { align-self:center; background:#0a84ff; margin:8px; }
+  #db-login { align-self:center; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 24px; }
+  #db-form { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  #dash #db-form input { font:inherit; color:inherit; background:#1c1c1e; border:1px solid #3a3a3c; border-radius:14px; padding:10px 14px; min-height:44px; }
+  #dash #db-form button { background:#0a84ff; } #db-login small { color:#8e8e93; font-size:14px; }
   #db-pages { flex:1; min-height:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .db-page { flex:0 0 100%; min-height:0; scroll-snap-align:start; scroll-snap-stop:always; display:grid; gap:14px; padding:10px 24px; box-sizing:border-box; grid-template-rows:minmax(0,1fr); }
   #db-today { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); grid-template-rows:auto minmax(0,1fr); }
@@ -1348,7 +1351,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.0.1";
+  const VERSION = "6.1.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -5319,6 +5322,9 @@ ${base}
       <div class="btns"><button class="ghost small" data-act="dash-on">이 기기를 대시보드로 쓰기</button></div>
       ${isGoogle() && syncOn()
         ? `<div class="note"><b>${esc(syncCfg.email || "Google 계정")}</b>으로 자동 동기화 중이에요. 기록·과목·설정·홈 화면·API 키가 자동으로 맞춰져요. AI 대화 내용은 이 기기에만 남아요.</div>
+           <label>태블릿 비밀번호 <small>(구글 로그인이 안 되는 태블릿용. 구글 비밀번호 말고 새로 정해 주세요)</small><input id="tpw" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상"></label>
+           <div class="btns"><button class="ghost small" data-act="tpw-save">태블릿 비밀번호 저장</button></div>
+           <div class="note" id="tpw-msg" role="status"></div>
            <div class="btns"><button class="danger small" data-act="sync-off">로그아웃</button></div>`
         : `<div class="note">한 번 로그인하면 기기끼리 자동으로 맞춰져요.</div>
            <div class="btns"><button class="primary" data-act="sync-google"${fbAvailable() ? "" : " disabled"}>Google로 로그인</button></div>
@@ -7268,6 +7274,40 @@ ${base}
     } finally { if (liveBusy === sig) liveBusy = ""; }
   }
 
+  // ===== v6.1.0: 태블릿용 이메일 비밀번호 (같은 구글 계정에 연결해서 기록이 그대로예요) =====
+  const authError = e => {
+    const c = (e && e.code) || "";
+    if (c === "auth/operation-not-allowed") return "Firebase 콘솔에서 '이메일/비밀번호' 로그인을 켜 주세요";
+    if (c === "auth/invalid-credential" || c === "auth/wrong-password" || c === "auth/user-not-found" || c === "auth/invalid-email") return "이메일이나 태블릿 비밀번호가 맞지 않아요";
+    if (c === "auth/weak-password") return "더 긴 비밀번호를 정해 주세요";
+    if (c === "auth/too-many-requests") return "여러 번 틀렸어요. 잠시 뒤에 다시 해 주세요";
+    if (c === "auth/network-request-failed") return "인터넷을 확인해 주세요";
+    if (c === "auth/requires-recent-login") return "로그아웃했다가 다시 로그인한 뒤 해 주세요";
+    return c || (e && e.message) || "알 수 없는 오류";
+  };
+  async function saveTabletPassword() {
+    const input = document.getElementById("tpw"), msg = document.getElementById("tpw-msg");
+    const say = t => { const el = document.getElementById("tpw-msg") || msg; if (el) el.textContent = t; };
+    const pw = input ? input.value : "";
+    if (pw.length < 8) return say("8자 이상으로 정해 주세요");
+    say("저장하는 중…");
+    try {
+      const fb = await fbLoad(), user = fb.auth.currentUser;
+      if (!user || user.uid !== syncCfg.uid) return say("다시 로그인한 뒤 해 주세요");
+      const apply = () => (user.providerData || []).some(p => p.providerId === "password")
+        ? fb.U.updatePassword(user, pw)
+        : fb.U.linkWithCredential(user, fb.U.EmailAuthProvider.credential(user.email, pw));
+      try { await apply(); }
+      catch (e) {
+        if (e.code === "auth/provider-already-linked") await fb.U.updatePassword(user, pw);
+        else if (e.code === "auth/requires-recent-login") { await fb.U.reauthenticateWithPopup(user, new fb.U.GoogleAuthProvider()); await apply(); }
+        else throw e;
+      }
+      input.value = "";
+      say(`만들었어요. 태블릿에서 ${user.email} 과 이 비밀번호로 로그인하세요`);
+    } catch (e) { say("저장하지 못했어요: " + authError(e)); }
+  }
+
   // ===== v6.0.0: 태블릿 대시보드 (읽기만 해요) =====
   const DASH_CACHE = "habit-tracker-dash-cache", DASH_CITY = "habit-tracker-dash-city", DASH_WX = "habit-tracker-dash-weather";
   const CITIES = { 서울: [37.57, 126.98], 인천: [37.46, 126.71], 수원: [37.26, 127.03], 성남: [37.42, 127.13], 고양: [37.66, 126.83], 용인: [37.24, 127.18], 춘천: [37.88, 127.73], 강릉: [37.75, 128.88], 청주: [36.64, 127.49], 대전: [36.35, 127.38], 세종: [36.48, 127.29], 전주: [35.82, 127.15], 광주: [35.16, 126.85], 목포: [34.81, 126.39], 대구: [35.87, 128.60], 포항: [36.02, 129.34], 부산: [35.18, 129.08], 울산: [35.54, 129.31], 창원: [35.23, 128.68], 제주: [33.50, 126.53] };
@@ -7429,7 +7469,13 @@ ${base}
         <button data-db="full">전체 화면</button><button data-db="exit">나가기</button></div></header>
       <div id="db-note" role="status"></div>
       <div id="db-cities" data-db="cities-close" hidden><div>${Object.keys(CITIES).map(c => `<button data-db="city">${c}</button>`).join("")}</div></div>
-      <button id="db-login" data-db="login" hidden>Google로 로그인</button>
+      <div id="db-login" hidden>
+        <form id="db-form"><input id="db-email" type="email" autocomplete="username" placeholder="이메일" aria-label="이메일" required>
+          <input id="db-pass" type="password" autocomplete="current-password" placeholder="태블릿 비밀번호" aria-label="태블릿 비밀번호" required>
+          <button>로그인</button></form>
+        <small>태블릿 비밀번호는 폰의 ⋯ → 계정·동기화에서 만들어요</small>
+        <button data-db="login">Google로 로그인</button>
+      </div>
       <main id="db-pages"><div class="db-page" id="db-today"></div><div class="db-page" id="db-habits"></div><div class="db-page" id="db-ahead"></div></main>
       <nav id="db-dots">${["오늘", "습관", "앞으로"].map((n, i) => `<button data-db="go" data-i="${i}"${i ? "" : ' class="on"'}>${n}</button>`).join("")}</nav>
       <button id="db-chip" data-db="show" hidden></button>
@@ -7464,6 +7510,16 @@ ${base}
         fbApi.U.signInWithPopup(fbApi.auth, new fbApi.U.GoogleAuthProvider()).then(() => { dashMsgUser = ""; dashRender(); }).catch(er => { dashMsgUser = "로그인하지 못했어요: " + (er.code || er.message); dashRender(); });
       }
     });
+    dq("db-form").addEventListener("submit", async e => {
+      e.preventDefault(); dashWake();
+      if (!fbApi) return;
+      dashMsgUser = "로그인하는 중…"; dashRender();
+      try {
+        await fbApi.U.signInWithEmailAndPassword(fbApi.auth, dq("db-email").value.trim(), dq("db-pass").value);
+        dq("db-pass").value = ""; dashMsgUser = "";
+      } catch (er) { dashMsgUser = "로그인하지 못했어요: " + authError(er); }
+      dashRender();
+    });
     const cache = lsJSON(DASH_CACHE, null);
     if (cache && cache.data) { try { dashTakeLive(cache.live); dashApply(cache.data); } catch (e) {} }
     dashRender(); dashTick(); dashFetchWeather(); dashConnect(); dashWake();
@@ -7497,6 +7553,7 @@ ${base}
       if (!e.target.closest('[data-act="dash-on"]')) return;
       location.href = "?tablet";
     });
+    document.addEventListener("click", e => { if (e.target.closest('[data-act="tpw-save"]')) saveTabletPassword(); });
   }
 
   // ----- 홈 타일 편집: 길게 눌러 진입 -----
