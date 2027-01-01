@@ -1228,6 +1228,54 @@
   @media (max-width:743px) { .plan-layout > .plan-timeline { order:-1; } }
   @media (min-width:744px) { .hero { padding-top:16px; } .icon-btn { top:14px; } }
   .panel-title { display:flow-root; } .cm-btn { margin-top:-8px; margin-bottom:-6px; } .wk { clear:both; }
+  /* ===== v6.0.0: 태블릿 대시보드 ===== */
+  body.dash { overflow:hidden; }
+  body.dash > :not(#dash):not(script) { display:none !important; }
+  #dash { position:fixed; inset:0; z-index:500; display:flex; flex-direction:column; background:#000; color:#f2f2f7; color-scheme:dark; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); font-size:18px; }
+  #dash [hidden] { display:none !important; }
+  #dash button, #dash select { font:inherit; color:inherit; background:#1c1c1e; border:0; border-radius:999px; padding:10px 18px; min-height:44px; cursor:pointer; }
+  #dash header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 28px; padding:16px 24px 8px; }
+  #db-time { font-size:clamp(56px,9vw,112px); font-weight:300; line-height:1; font-variant-numeric:tabular-nums; }
+  #db-date { font-size:24px; font-weight:600; }
+  #db-wx strong { display:block; font-size:28px; } #db-wx small { color:#8e8e93; font-size:15px; }
+  .db-tools { margin-left:auto; display:flex; gap:8px; font-size:14px; opacity:.6; white-space:nowrap; }
+  #db-note { color:#ff9f0a; font-size:14px; padding:0 24px; }
+  #dash #db-login { align-self:center; background:#0a84ff; margin:8px; }
+  #db-pages { flex:1; min-height:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .db-page { flex:0 0 100%; min-height:0; scroll-snap-align:start; scroll-snap-stop:always; display:grid; gap:14px; padding:10px 24px; box-sizing:border-box; grid-template-rows:minmax(0,1fr); }
+  #db-today { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); grid-template-rows:auto minmax(0,1fr); }
+  #db-today > .grow { grid-column:2; grid-row:1 / 3; }
+  #db-today > .db-now { grid-column:1; grid-row:1; }
+  #db-today > .db-next { grid-column:1; grid-row:2; align-self:start; color:#8e8e93; font-size:22px; }
+  #db-habits { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
+  #db-ahead { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #db-today > .db-empty, #db-habits > .db-empty, #db-ahead > .db-empty { grid-column:1 / -1; }
+  .db-panel { display:flex; flex-direction:column; min-height:0; background:#1c1c1e; border-radius:24px; padding:16px 20px; }
+  .db-panel h2 { margin:0 0 8px; font-size:18px; color:#8e8e93; } .db-panel h3 { margin:12px 0 2px; font-size:15px; color:#0a84ff; }
+  .db-scroll { flex:1; min-height:0; overflow-y:auto; }
+  .db-now { background:#1c1c1e; border-radius:24px; padding:24px; }
+  .db-now small, .db-now em { display:block; color:#8e8e93; font-style:normal; }
+  .db-now strong { display:block; font-size:clamp(32px,4.5vw,56px); word-break:keep-all; overflow-wrap:anywhere; }
+  .db-row { display:flex; align-items:baseline; gap:12px; padding:9px 0; border-bottom:1px solid #2c2c2e; }
+  .db-row b { flex:0 0 3.6em; font-weight:600; font-variant-numeric:tabular-nums; }
+  .db-row span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .db-row i { font-style:normal; color:#8e8e93; font-size:15px; }
+  .db-row.past, .db-row.done { opacity:.4; } .db-row.cur b, .db-row.cur span, .db-row.todo b { color:#0a84ff; } .db-row.late b { color:#ff453a; }
+  .db-empty { color:#8e8e93; }
+  .db-week { width:100%; border-collapse:collapse; text-align:center; } .db-week td, .db-week th { padding:8px 2px; } .db-week td:first-child { text-align:left; overflow-wrap:anywhere; }
+  .db-week th { color:#8e8e93; font-size:15px; } .db-week th.cur { color:#0a84ff; }
+  .db-week i { display:inline-block; width:18px; height:18px; border-radius:50%; background:#3a3a3c; vertical-align:middle; } .db-week i.on { background:#30d158; }
+  #db-dots { display:flex; justify-content:center; gap:8px; padding:6px 0 10px; }
+  #dash #db-dots button { background:none; color:#8e8e93; } #dash #db-dots button.on { background:#1c1c1e; color:#fff; }
+  #dash #db-chip { position:absolute; right:16px; bottom:10px; background:#0a84ff; max-width:38%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #db-timer { position:absolute; inset:0; z-index:2; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; }
+  #db-tname { font-size:36px; font-weight:600; } #db-ttime { font-size:clamp(80px,19vw,260px); font-weight:200; line-height:1; font-variant-numeric:tabular-nums; }
+  #db-timer.paused #db-ttime { opacity:.4; } #db-tsub, #db-timer small { color:#8e8e93; }
+  .db-bar { width:min(70%,700px); height:8px; border-radius:8px; background:#1c1c1e; overflow:hidden; } .db-bar i { display:block; height:100%; background:#0a84ff; }
+  @media (orientation:portrait), (max-width:700px) {
+    .db-page, #db-today, #db-habits, #db-ahead { display:flex; flex-direction:column; overflow-y:auto; }
+    .db-page > * { flex:0 0 auto; } .db-scroll { overflow:visible; }
+  }
 </style>
 </head>
 <body>
@@ -1267,6 +1315,13 @@
 
 <script>
   const KEY = "habit-tracker-v4";
+  // v6.0.0: 태블릿 대시보드 (보기 전용). 주소에 ?tablet 을 붙이거나 설정에서 켜요
+  const DASH_KEY = "habit-tracker-dash";
+  const DASH = (() => {
+    try { if (/[?&]tablet\b/.test(location.search)) localStorage.setItem(DASH_KEY, "1"); return localStorage.getItem(DASH_KEY) === "1"; }
+    catch (e) { return /[?&]tablet\b/.test(location.search); }
+  })();
+  let dashLive = { man: {}, skip: null };   // 태블릿이 폰에서 받은 시간표 배치
   const QUICK_KEY = "habit-tracker-openai-quick-models";
   const OLD_KEYS = ["habit-tracker-v3", "habit-tracker-v2"];
   const DAYS = ["일","월","화","수","목","금","토"];
@@ -1294,7 +1349,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "5.9.2";
+  const VERSION = "6.0.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -1467,6 +1522,7 @@
   let noteDraft = null;
   let habitDetailsOpen = null;
   function save(replace = false) {
+    if (DASH) return false;
     try {
       const raw = localStorage.getItem(KEY);
       if (!replace && savedState && raw && savedRaw !== raw) {
@@ -1482,6 +1538,7 @@
       return false;
     }
     syncSchedulePush();
+    livePublish();
     return true;
   }
   // 손상되었거나 예전 형식인 데이터를 안전한 값으로 정리한다 (불러오기·복원 때마다 실행)
@@ -3275,7 +3332,7 @@ ${base}
     if (nx && ddDiff(nx.date) <= 7 && n % 3 === 0) return `${nx.name}까지 ${ddLabel(ddDiff(nx.date))}`;
     return arr[n % arr.length];
   }
-  setInterval(() => { const g = document.getElementById("greet"); if (g) g.textContent = headTitle(); }, 60000);
+  setInterval(() => { const g = document.getElementById("greet"); if (g && !DASH) g.textContent = headTitle(); }, 60000);
   // v5.0.0: 인사 문구가 바뀌었을 때 바로 화면에 반영되게 — render에서도 갱신하도록 훅
   function refreshGreetNow() { const g = document.getElementById("greet"); if (g) g.textContent = headTitle(); }
   // v5.0.0: 채팅에서 바로 고르는 모델 목록 — 별칭으로 보여요
@@ -3879,9 +3936,9 @@ ${base}
     const ov = document.getElementById("inst"); if (!ov) return; ov.remove();
     if (!modal.classList.contains("open") && !document.querySelector("#onb,#gate,#tut")) document.body.classList.remove("modal-open");
   }
-  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; installSheet(); });
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!DASH) installSheet(); });
   window.addEventListener("appinstalled", () => { installEvt = null; installClose(); toast("설치했어요. 홈 화면에서 열어 보세요"); });
-  if (isIOS()) setTimeout(installSheet, 600);
+  if (isIOS() && !DASH) setTimeout(installSheet, 600);
   function syncStartup() {
     if (fbAvailable()) fbLoad().then(() => { if (isGoogle() && !fbUnsub) fbWatch(); }).catch(() => {});
     if (!syncOn()) return;
@@ -4339,6 +4396,7 @@ ${base}
     }
   }
   function render() {
+    if (DASH) return;   // 태블릿은 dashRender 만 써요
     const previousRings = [...document.querySelectorAll(".rings-panel .ring-arc")].map(el => el.getAttribute("stroke-dasharray"));
     const previousNumbers = new Map([...document.querySelectorAll(".htile[data-tile^='st-'] .stat .v")]
       .map(el => [el.closest(".htile").dataset.tile, el.textContent]));
@@ -5055,7 +5113,7 @@ ${base}
     updateBigTimer();
   }
   function tickTimer() {
-    if (!S.timer) return;
+    if (DASH || !S.timer) return;
     const a = document.getElementById("tm-time"); if (a) a.textContent = fmtClock(timerTotal());
     const b = document.getElementById("tm-big"); if (b) b.textContent = fmtClock(timerTotal());
     updateBigTimer();
@@ -5258,6 +5316,8 @@ ${base}
       </div>
 
       <div class="sec-title">${ICON.repeat}계정·동기화</div>
+      <div class="note">안 쓰는 태블릿은 보기 전용 대시보드로 쓸 수 있어요. 태블릿에서 이 버튼을 누르고 같은 Google 계정으로 로그인해 주세요.</div>
+      <div class="btns"><button class="ghost small" data-act="dash-on">이 기기를 대시보드로 쓰기</button></div>
       ${isGoogle() && syncOn()
         ? `<div class="note"><b>${esc(syncCfg.email || "Google 계정")}</b>으로 자동 동기화 중이에요. 기록·과목·설정·홈 화면·API 키가 자동으로 맞춰져요. AI 대화 내용은 이 기기에만 남아요.</div>
            <div class="btns"><button class="danger small" data-act="sync-off">로그아웃</button></div>`
@@ -5782,7 +5842,7 @@ ${base}
   let planView = "day";   // day | class
   let planDay = 0;   // 0=오늘, 1=내일 (v5.0.0: 내일 미리 세우기)
   function planSkipList(dk) {
-    try { const m = JSON.parse(localStorage.getItem(PLAN_SKIP_KEY) || "null"); if (m && m.date === dk && Array.isArray(m.ids)) return m; } catch (e) {}
+    try { const m = DASH ? dashLive.skip : JSON.parse(localStorage.getItem(PLAN_SKIP_KEY) || "null"); if (m && m.date === dk && Array.isArray(m.ids)) return m; } catch (e) {}
     return { date: dk, ids: [] };
   }
   function savePlanSkip(m) { try { localStorage.setItem(PLAN_SKIP_KEY, JSON.stringify(m)); } catch (e) {} }
@@ -5795,6 +5855,7 @@ ${base}
   }
   // v5.6.0: 날짜별로 따로 보관해요 (내일 배치를 바꿔도 오늘 배치가 지워지지 않게)
   function manualAll() {
+    if (DASH) return JSON.parse(JSON.stringify(dashLive.man || {}));
     try {
       const m = JSON.parse(localStorage.getItem(PLAN_MAN) || "null");
       if (m && m.days && typeof m.days === "object") return m.days;
@@ -5807,6 +5868,7 @@ ${base}
     return { date: tk, map: m && m.map && typeof m.map === "object" ? m.map : {}, len: m && m.len && typeof m.len === "object" ? m.len : {} };
   }
   function saveManual(m) {
+    if (DASH) return;
     const days = manualAll(), tk = key(today());
     days[m.date] = { map: m.map, len: m.len || {} };
     Object.keys(days).forEach(k => { if (k < tk) delete days[k]; });
@@ -7175,23 +7237,258 @@ ${base}
       }
     }
   }
-  setInterval(checkScheduleNotif, 60000);
+  if (!DASH) setInterval(checkScheduleNotif, 60000);
 
-  migrateData();
-  migrateOldChat();
-  load();
-  generateRecurring();
-  render();
-  syncStartup();
+  // ===== v6.0.0: 폰 → 태블릿 실시간 정보 (타이머, 직접 옮긴 시간표) =====
+  // users/{uid}/app/live 에 기기마다 칸을 따로 써서 서로 덮어쓰지 않아요
+  const LIVE_SENT_KEY = "habit-tracker-live-sent";
+  var liveBusy = "";
+  function liveState() {
+    const t = S && S.timer, x = t && S.tasks.find(v => v.id === t.taskId);
+    return {
+      timer: x ? { name: x.name, start: t.start, acc: t.acc, paused: t.paused, spent: x.spent || 0, est: x.est || null } : null,
+      man: manualAll(), skip: lsJSON(PLAN_SKIP_KEY, null)
+    };
+  }
+  async function livePublish() {
+    if (DASH || !isGoogle() || !syncOn() || !fbApi || !S) return;
+    const user = fbApi.auth.currentUser; if (!user || user.uid !== syncCfg.uid) return;
+    const now = liveState(), timerSig = JSON.stringify(now.timer), planSig = JSON.stringify([now.man, now.skip]);
+    const old = lsJSON(LIVE_SENT_KEY, null), sent = old && old.uid === user.uid ? old : { timerSig: "null", planSig: JSON.stringify([{}, null]), planAt: 0 };
+    if (sent.timerSig === timerSig && sent.planSig === planSig) return;   // 바뀐 게 없으면 쓰지 않아요
+    const sig = timerSig + planSig; if (liveBusy === sig) return;
+    liveBusy = sig;
+    const planAt = sent.planSig === planSig ? sent.planAt : Date.now();
+    try {
+      const F = fbApi.F, id = syncCfg.deviceId;
+      await F.setDoc(F.doc(fbApi.db, "users", user.uid, "app", "live"),
+        { devices: { [id]: JSON.parse(JSON.stringify({ at: Date.now(), planAt, ...now })) } }, { mergeFields: ["devices." + id] });
+      if (liveBusy === sig) lsPut(LIVE_SENT_KEY, { uid: user.uid, timerSig, planSig, planAt });
+    } catch (e) {
+      await new Promise(ok => setTimeout(ok, 30000));
+    } finally { if (liveBusy === sig) liveBusy = ""; }
+  }
+
+  // ===== v6.0.0: 태블릿 대시보드 (읽기만 해요) =====
+  const DASH_CACHE = "habit-tracker-dash-cache", DASH_CITY = "habit-tracker-dash-city", DASH_WX = "habit-tracker-dash-weather";
+  const CITIES = { 서울: [37.57, 126.98], 인천: [37.46, 126.71], 수원: [37.26, 127.03], 성남: [37.42, 127.13], 고양: [37.66, 126.83], 용인: [37.24, 127.18], 춘천: [37.88, 127.73], 강릉: [37.75, 128.88], 청주: [36.64, 127.49], 대전: [36.35, 127.38], 세종: [36.48, 127.29], 전주: [35.82, 127.15], 광주: [35.16, 126.85], 목포: [34.81, 126.39], 대구: [35.87, 128.60], 포항: [36.02, 129.34], 부산: [35.18, 129.08], 울산: [35.54, 129.31], 창원: [35.23, 128.68], 제주: [33.50, 126.53] };
+  let dashData = false, dashAuth = "wait", dashMsg = "", dashLiveMsg = "", dashLiveDoc = null, dashHidden = "", dashUnsub = [], dashLock = null;
+  const dq = id => document.getElementById(id);
+  const dashCity = () => { const c = lsJSON(DASH_CITY, "서울"); return CITIES[c] ? c : "서울"; };
+
+  function dashApply(d) {   // 받은 기록을 메모리에만 올려요 (저장하지 않아요)
+    S = {
+      habits: d.habits, categories: d.categories, subjects: d.subjects, tasks: d.tasks, rules: d.rules, workouts: d.workouts,
+      settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, focusLog: d.focusLog, notes: d.notes, timer: null,
+      homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises, move: d.move, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
+    };
+    normalizeState();
+    ddays = ddayClean(d.ddays);
+    dashData = true;
+  }
+  // 실행 중이거나 일시정지한 타이머 가운데 가장 최근 것 (12시간이 지나면 잊어요)
+  function dashTimer(live, now) {
+    return Object.values((live && live.devices) || {}).filter(v => v && v.timer && Number(v.timer.start) > 0)
+      .filter(v => now - (v.timer.paused ? v.at : v.timer.start) < 12 * 3600e3)
+      .sort((a, b) => b.at - a.at).map(v => v.timer)[0] || null;
+  }
+  function dashTakeLive(live) {
+    dashLiveDoc = live;
+    const plan = Object.values((live && live.devices) || {}).filter(v => v && v.planAt > 0).sort((a, b) => b.planAt - a.planAt)[0];
+    dashLive = { man: (plan && plan.man) || {}, skip: (plan && plan.skip) || null };
+  }
+
+  const dbPanel = (title, body, cls = "") => `<section class="db-panel ${cls}"><h2>${title}</h2><div class="db-scroll">${body}</div></section>`;
+  const dbEmpty = t => `<p class="db-empty">${t}</p>`;
+  const dbRow = (left, name, right = "", cls = "") => `<div class="db-row ${cls}"><b>${left}</b><span>${esc(name)}</span><i>${right}</i></div>`;
+  const dbDay = d => `${d.getMonth() + 1}/${d.getDate()} (${"일월화수목금토"[d.getDay()]})`;
+
+  function dashSchedule() {
+    const pl = buildPlan(), now = nowMin();
+    const items = pl.all.slice().sort((a, b) => a.s - b.s).map(i => ({ s: i.s, e: i.e, name: i.fixed ? i.name : i.task.name, todo: !i.fixed }));
+    const cur = items.find(i => i.s <= now && now < i.e), next = items.find(i => i.s > now);
+    const head = `<div class="db-now"><small>지금</small><strong>${cur ? esc(cur.name) : "비어 있어요"}</strong><em>${cur ? "~ " + hm(cur.e) : ""}</em></div>
+      <div class="db-next">${next ? `다음 ${hm(next.s)} · ${esc(next.name)}` : "오늘 남은 일정이 없어요"}</div>`;
+    const list = items.length ? items.map(i => dbRow(hm(i.s), i.name, hm(i.e), (i.e <= now ? "past" : i === cur ? "cur" : "") + (i.todo ? " todo" : ""))).join("") : dbEmpty("오늘 일정이 없어요");
+    return { head, list };
+  }
+  function dashHabits() {
+    const hs = activeHabits();
+    if (!hs.length) return { today: dbEmpty("아직 습관이 없어요"), week: dbEmpty("아직 습관이 없어요"), rate: "" };
+    const t = today(), tk = key(t), due = hs.filter(h => isScheduled(h, t)), done = due.filter(h => isDone(h, tk)).length;
+    const list = due.length ? due.map(h => {
+      const ok = isDone(h, tk), n = streak(h);
+      return dbRow(ok ? "✓" : "○", h.name, (h.type === "number" ? `${Number(h.done[tk] || 0)}/${h.target}${esc(h.unit)} ` : "") + (n > 1 ? `${n}일째` : ""), ok ? "done" : "");
+    }).join("") : dbEmpty("오늘은 쉬는 날이에요");
+    const first = addDays(t, -((t.getDay() - S.settings.weekStart + 7) % 7)), days = [...Array(7)].map((_, i) => addDays(first, i));
+    const week = `<table class="db-week"><tr><th></th>${days.map(d => `<th class="${key(d) === tk ? "cur" : ""}">${"일월화수목금토"[d.getDay()]}</th>`).join("")}</tr>${hs.map(h =>
+      `<tr><td>${esc(h.name)}</td>${days.map(d => `<td>${isDone(h, key(d)) ? '<i class="on"></i>' : isScheduled(h, d) ? "<i></i>" : "–"}</td>`).join("")}</tr>`).join("")}</table>`;
+    return { today: list, week, rate: due.length ? `${done}/${due.length}` : "" };
+  }
+  function dashAhead() {
+    const t = today(), tk = key(t);
+    const week = [...Array(7)].map((_, i) => addDays(t, i)).map(d => {
+      const bs = dayBlocks(d).filter(b => b.kind !== "meal" && b.kind !== "school");
+      return bs.length ? `<h3>${dbDay(d)}</h3>` + bs.map(b => dbRow(b.start, b.name, b.end)).join("") : "";
+    }).join("") || dbEmpty("이번 주에는 학원·따로 잡은 일정이 없어요");
+    const dd = ddays.filter(d => ddDiff(d.date) >= 0).sort((a, b) => ddDiff(a.date) - ddDiff(b.date))
+      .map(d => dbRow(ddDiff(d.date) ? "D-" + ddDiff(d.date) : "D-DAY", d.name, d.date.slice(5).replace("-", "/"))).join("") || dbEmpty("등록한 D-Day가 없어요");
+    const todo = S.tasks.filter(x => !x.done).sort((a, b) => String(a.due).localeCompare(String(b.due))).slice(0, 12)
+      .map(x => dbRow(x.due < tk ? "지남" : x.due === tk ? "오늘" : x.due.slice(5).replace("-", "/"), x.name, "", x.due < tk ? "late" : "")).join("") || dbEmpty("남은 할 일이 없어요");
+    return { week, dd, todo };
+  }
+  function dashWeather() {
+    const w = lsJSON(DASH_WX, null);
+    if (!w || w.city !== dashCity() || Date.now() - w.at > 6 * 3600e3) return dashMsg === "wx" ? "날씨를 불러오지 못했어요" : "날씨 불러오는 중…";
+    const c = w.code, sky = c === 0 ? "☀️ 맑음" : c <= 2 ? "🌤️ 구름 조금" : c === 3 ? "☁️ 흐림" : c <= 48 ? "🌫️ 안개" : c <= 67 ? "🌧️ 비" : c <= 77 ? "❄️ 눈" : c <= 82 ? "🌦️ 소나기" : c <= 86 ? "🌨️ 소낙눈" : "⛈️ 뇌우";
+    return `<strong>${sky} ${Math.round(w.temp)}°</strong><small>최고 ${Math.round(w.max)}° · 최저 ${Math.round(w.min)}° · 강수 ${w.rain ?? 0}%</small>`;
+  }
+  async function dashFetchWeather() {
+    const city = dashCity(), [lat, lon] = CITIES[city];
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`);
+      if (!res.ok) throw new Error(res.status);
+      const j = await res.json();
+      lsPut(DASH_WX, { city, at: Date.now(), temp: j.current.temperature_2m, code: j.current.weather_code, max: j.daily.temperature_2m_max[0], min: j.daily.temperature_2m_min[0], rain: j.daily.precipitation_probability_max[0] });
+      dashMsg = "";
+    } catch (e) { dashMsg = "wx"; }
+    if (dq("db-wx")) dq("db-wx").innerHTML = dashWeather();
+  }
+
+  function dashPut(id, html) {   // 스크롤 위치를 지키면서 바뀐 쪽만 다시 그려요
+    const el = dq(id); if (!el || el.dataset.html === html) return;
+    const tops = [...el.querySelectorAll(".db-scroll")].map(x => x.scrollTop);
+    el.innerHTML = html; el.dataset.html = html;
+    el.querySelectorAll(".db-scroll").forEach((x, i) => { x.scrollTop = tops[i] || 0; });
+  }
+  function dashRender() {
+    const note = dq("db-note");
+    note.textContent = [dashAuth === "out" ? "" : dashLiveMsg, navigator.onLine === false ? "인터넷이 끊겨 마지막 내용을 보여 드려요" : ""].filter(Boolean).join(" · ");
+    dq("db-login").hidden = dashAuth !== "out";
+    if (!dashData) {
+      ["db-today", "db-habits", "db-ahead"].forEach(id => dashPut(id, dbEmpty(dashAuth === "out" ? "로그인하면 내용이 보여요" : dashAuth === "in" ? "아직 계정에 올라온 기록이 없어요" : "불러오는 중…")));
+      return;
+    }
+    const sc = dashSchedule(), hb = dashHabits(), ah = dashAhead();
+    dashPut("db-today", sc.head + dbPanel("오늘 시간표", sc.list, "grow"));
+    dashPut("db-habits", dbPanel(`오늘 습관 <small>${hb.rate}</small>`, hb.today) + dbPanel("이번 주", hb.week, "wide"));
+    dashPut("db-ahead", dbPanel("일주일 일정", ah.week) + dbPanel("D-Day", ah.dd) + dbPanel("마감 가까운 할 일", ah.todo));
+  }
+  function dashTick() {
+    const n = new Date();
+    dq("db-time").textContent = hm(n.getHours() * 60 + n.getMinutes());
+    dq("db-date").textContent = `${n.getMonth() + 1}월 ${n.getDate()}일 ${"일월화수목금토"[n.getDay()]}요일`;
+    const t = dashTimer(dashLiveDoc, Date.now()), box = dq("db-timer"), chip = dq("db-chip");
+    const id = t ? t.name + "|" + t.start : "";
+    box.hidden = !t || dashHidden === id; chip.hidden = !t || dashHidden !== id;
+    if (!t) return;
+    const run = t.acc + (t.paused ? 0 : Math.max(0, (Date.now() - t.start) / 1000)), total = (t.spent || 0) + run;
+    box.dataset.id = id;
+    box.classList.toggle("paused", !!t.paused);
+    dq("db-tname").textContent = t.name;
+    dq("db-ttime").textContent = fmtClock(total);
+    dq("db-tsub").textContent = `${t.paused ? "일시정지" : "측정 중"} · 이번 ${fmtClock(run)}${t.est ? " · 예상 " + fmtMin(t.est) : ""}`;
+    dq("db-tbar").style.width = t.est ? Math.min(100, total / (t.est * 60) * 100) + "%" : "0";
+    chip.textContent = `${t.paused ? "⏸" : "⏱"} ${t.name} ${fmtClock(total)}`;
+  }
+
+  async function dashConnect() {
+    try {
+      const fb = await fbLoad();
+      fb.U.onAuthStateChanged(fb.auth, user => {
+        dashUnsub.splice(0).forEach(f => f());
+        dashAuth = user ? "in" : "out";
+        if (user) {
+          const cache = lsJSON(DASH_CACHE, null);
+          if (cache && cache.uid !== user.uid) { localStorage.removeItem(DASH_CACHE); dashData = false; }
+          const ref = name => fb.F.doc(fb.db, "users", user.uid, "app", name);
+          dashUnsub.push(fb.F.onSnapshot(ref("data"), snap => {
+            if (!snap.exists()) { dashRender(); return; }
+            try { const d = JSON.parse(snap.data().json); dashApply(d); lsPut(DASH_CACHE, { uid: user.uid, data: d, live: dashLiveDoc }); } catch (e) {}
+            dashRender();
+          }, () => { dashLiveMsg = "기록을 받지 못했어요. 다시 로그인해 주세요"; dashRender(); }));
+          dashUnsub.push(fb.F.onSnapshot(ref("live"), snap => {
+            dashLiveMsg = ""; dashTakeLive(snap.exists() ? snap.data() : null);
+            const c = lsJSON(DASH_CACHE, null); if (c) lsPut(DASH_CACHE, { ...c, live: dashLiveDoc });
+            dashRender(); dashTick();
+          }, () => { dashLiveMsg = "타이머를 받지 못해요 (Firestore 보안 규칙 확인)"; dashRender(); }));
+        }
+        dashRender();
+      });
+    } catch (e) { setTimeout(dashConnect, 30000); }
+  }
+  async function dashWake() {
+    try { if (navigator.wakeLock && !dashLock && !document.hidden) { dashLock = await navigator.wakeLock.request("screen"); dashLock.addEventListener("release", () => { dashLock = null; }); } } catch (e) {}
+  }
+  function startDash() {
+    loadHomeState();
+    syncCfg = { deviceId: "dash" };   // 일반 동기화는 켜지 않아요
+    const box = document.createElement("div"); box.id = "dash";
+    box.innerHTML = `<header><div id="db-time"></div><div id="db-date"></div><div id="db-wx">${dashWeather()}</div>
+        <div class="db-tools"><select id="db-city" aria-label="날씨 지역">${Object.keys(CITIES).map(c => `<option${c === dashCity() ? " selected" : ""}>${c}</option>`).join("")}</select>
+        <button data-db="full">전체 화면</button><button data-db="exit">나가기</button></div></header>
+      <div id="db-note" role="status"></div>
+      <button id="db-login" data-db="login" hidden>Google로 로그인</button>
+      <main id="db-pages"><div class="db-page" id="db-today"></div><div class="db-page" id="db-habits"></div><div class="db-page" id="db-ahead"></div></main>
+      <nav id="db-dots">${["오늘", "습관", "앞으로"].map((n, i) => `<button data-db="go" data-i="${i}"${i ? "" : ' class="on"'}>${n}</button>`).join("")}</nav>
+      <button id="db-chip" data-db="show" hidden></button>
+      <div id="db-timer" data-db="hide" hidden><div id="db-tname"></div><div id="db-ttime"></div><div id="db-tsub"></div><div class="db-bar"><i id="db-tbar"></i></div><small>화면을 누르면 작게 접어요</small></div>`;
+    document.body.classList.add("dash");
+    document.body.appendChild(box);
+    const pages = dq("db-pages");
+    pages.addEventListener("scroll", () => {
+      const i = Math.round(pages.scrollLeft / pages.clientWidth);
+      box.querySelectorAll("#db-dots button").forEach((b, n) => b.classList.toggle("on", n === i));
+    }, { passive: true });
+    box.addEventListener("click", e => {
+      dashWake();
+      const el = e.target.closest("[data-db]"); if (!el) return;
+      const a = el.dataset.db;
+      if (a === "go") pages.scrollTo({ left: pages.clientWidth * +el.dataset.i, behavior: "smooth" });
+      else if (a === "hide") { dashHidden = el.dataset.id; dashTick(); }
+      else if (a === "show") { dashHidden = ""; dashTick(); }
+      else if (a === "full") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+      else if (a === "exit") { try { localStorage.removeItem(DASH_KEY); localStorage.removeItem(DASH_CACHE); } catch (er) {} location.replace(location.pathname); }
+      else if (a === "login" && fbApi) {
+        fbApi.U.signInWithPopup(fbApi.auth, new fbApi.U.GoogleAuthProvider()).catch(er => { dq("db-note").textContent = "로그인하지 못했어요: " + er.message; });
+      }
+    });
+    dq("db-city").addEventListener("change", e => { lsPut(DASH_CITY, e.target.value); dq("db-wx").textContent = "날씨 불러오는 중…"; dashFetchWeather(); });
+    const cache = lsJSON(DASH_CACHE, null);
+    if (cache && cache.data) { try { dashTakeLive(cache.live); dashApply(cache.data); } catch (e) {} }
+    dashRender(); dashTick(); dashFetchWeather(); dashConnect(); dashWake();
+    setInterval(dashTick, 1000);
+    setInterval(dashRender, 20000);
+    setInterval(dashFetchWeather, 30 * 60000);
+    window.addEventListener("online", () => { dashFetchWeather(); dashRender(); });
+    window.addEventListener("offline", dashRender);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { dashWake(); dashRender(); dashTick(); dashFetchWeather(); } });
+  }
+
   if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  onbMaybe();
-  window.addEventListener("storage", e => {
-    if (e.key !== KEY || !e.newValue) return;
-    load(); render();
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") { generateRecurring(); render(); checkScheduleNotif(); syncStartup(); }
-  });
+  if (DASH) startDash();
+  else {
+    migrateData();
+    migrateOldChat();
+    load();
+    generateRecurring();
+    render();
+    syncStartup();
+    onbMaybe();
+    setInterval(livePublish, 2000);
+    window.addEventListener("storage", e => {
+      if (e.key !== KEY || !e.newValue) return;
+      load(); render();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { generateRecurring(); render(); checkScheduleNotif(); syncStartup(); }
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest('[data-act="dash-on"]')) return;
+      try { localStorage.setItem(DASH_KEY, "1"); } catch (er) {}
+      location.reload();
+    });
+  }
 
   // ----- 홈 타일 편집: 길게 눌러 진입 -----
   (function () {
