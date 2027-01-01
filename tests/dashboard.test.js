@@ -126,14 +126,58 @@ const tests = {
     const tops = await page.locator("#db-habits .db-panel").evaluateAll(a => a.map(e => e.getBoundingClientRect().top));
     assert.strictEqual(tops[0], tops[1]); await ctx.close();
   },
-  async "태블릿: 손으로 눌러 지역을 바꿀 수 있어요"() {
+  async "태블릿: 날씨는 수원이고 지역 버튼이 없어요"() {
     const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(sample()) } });
-    await page.click("#db-city");
-    await page.click('#db-cities button:text-is("부산")');
-    assert.strictEqual(await text(page, "#db-city"), "📍 부산");
+    const asked = page.waitForRequest(r => r.url().includes("open-meteo"));
+    await page.reload();
+    assert.ok((await asked).url().includes("latitude=37.26&longitude=127.03"));
     await page.waitForSelector("text=3°");
-    await page.reload(); await page.waitForSelector("#db-city");
-    assert.strictEqual(await text(page, "#db-city"), "📍 부산");
+    assert.ok((await text(page, "#db-wx")).includes("수원"));
+    assert.strictEqual(await page.locator("#db-city, #db-cities").count(), 0);
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "태블릿: 타이머를 일시정지·다시 시작·끝낼 수 있어요"() {
+    const t = timer();
+    const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(sample()), [LIVE]: liveDoc(t) } });
+    await page.waitForSelector("#db-timer:visible");
+    const cmd = async () => (await writes(page)).at(-1).v.cmds.phone;
+    await page.click('[data-db="tm-toggle"]');
+    assert.ok((await text(page, "#db-timer")).includes("일시정지"));
+    let c = await cmd();
+    assert.deepStrictEqual(c.from, { start: t.start, acc: 0, paused: false });
+    assert.strictEqual(c.to.paused, true); assert.ok(c.to.acc >= 65 && c.to.acc < 75);
+    await page.evaluate(([p, v]) => window.__emit(p, v), [LIVE, { ...liveDoc(t), cmds: { phone: c } }]);
+    await page.click('[data-db="tm-toggle"]');
+    assert.ok((await text(page, "#db-timer")).includes("측정 중"));
+    c = await cmd(); assert.deepStrictEqual(c.from, { start: t.start, acc: 0, paused: false }); assert.strictEqual(c.to.paused, false);
+    await page.evaluate(([p, v]) => window.__emit(p, v), [LIVE, { ...liveDoc(t), cmds: { phone: c } }]);
+    await page.click('[data-db="tm-stop"]');
+    await page.waitForSelector("#db-timer", { state: "hidden" });
+    assert.strictEqual((await cmd()).to.stop, true);
+    assert.ok((await writes(page)).every(w => w.p === LIVE));
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "폰: 태블릿에서 누른 것을 누른 시각 기준으로 반영하고, 지난 명령은 무시해요"() {
+    const syncCfg = JSON.stringify({ mode: "google", uid: "u1", deviceId: "phone", lastRev: 0 });
+    const start = Date.now() - 600e3;
+    const local = { ...sample(), timer: { taskId: "t1", start, acc: 0, paused: false } };
+    const { page, errors, ctx } = await open("", { ls: { "habit-tracker-sync": syncCfg, "habit-tracker-onboarded": "1", "habit-tracker-tutorial-v3": "1", "habit-tracker-v4": JSON.stringify(local) } });
+    await page.waitForTimeout(1500);
+    const send = (from, to, at) => page.evaluate(([p, v]) => window.__emit(p, { ...window.__docs[p], ...v }), [LIVE, { cmds: { phone: { from, to, at } } }]);
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("habit-tracker-v4")));
+    await send({ start: start - 1, acc: 0, paused: false }, { start, acc: 5, paused: true }, Date.now());
+    await page.waitForTimeout(300);
+    assert.strictEqual((await saved()).timer.paused, false);
+    const from = { start, acc: 0, paused: false };
+    await send(from, { start, acc: 300, paused: true }, start + 300e3);
+    await page.waitForTimeout(300);
+    assert.deepStrictEqual((await saved()).timer, { taskId: "t1", start, acc: 300, paused: true });
+    await send({ start, acc: 300, paused: true }, { start, acc: 300, paused: true, stop: true }, Date.now());
+    await page.waitForTimeout(500);
+    const d = await saved();
+    assert.ok(!d.timer);
+    assert.strictEqual(d.tasks.find(x => x.id === "t1").spent, 300);
+    assert.strictEqual((await writes(page)).filter(w => w.p === LIVE).at(-1).v.devices.phone.timer, null);
     assert.deepStrictEqual(errors, []); await ctx.close();
   },
   async "태블릿: 따로 설치되는 앱이고, ?tablet 없이 열면 일반 앱이에요"() {

@@ -1240,8 +1240,6 @@
   #db-date { font-size:24px; font-weight:600; }
   #db-wx strong { display:block; font-size:28px; } #db-wx small { color:#8e8e93; font-size:15px; }
   .db-tools { margin-left:auto; display:flex; gap:8px; font-size:14px; opacity:.6; white-space:nowrap; }
-  #db-cities { position:absolute; inset:0; z-index:3; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; padding:24px; }
-  #db-cities > div { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; width:min(640px,100%); max-height:100%; overflow-y:auto; }
   #db-note { color:#ff9f0a; font-size:14px; padding:0 24px; }
   #db-login { align-self:center; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px 24px; }
   #db-form { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
@@ -1276,6 +1274,7 @@
   #dash #db-chip { position:absolute; right:16px; bottom:10px; background:#0a84ff; max-width:38%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #db-timer { position:absolute; inset:0; z-index:2; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; }
   #db-tname { font-size:36px; font-weight:600; } #db-ttime { font-size:clamp(80px,19vw,260px); font-weight:200; line-height:1; font-variant-numeric:tabular-nums; }
+  .db-ctl { display:flex; gap:16px; } #dash .db-ctl button { font-size:22px; padding:14px 30px; }
   #db-timer.paused #db-ttime { opacity:.4; } #db-tsub, #db-timer small { color:#8e8e93; }
   .db-bar { width:min(70%,700px); height:8px; border-radius:8px; background:#1c1c1e; overflow:hidden; } .db-bar i { display:block; height:100%; background:#0a84ff; }
   @media (orientation:portrait), (max-width:700px) {
@@ -1350,7 +1349,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.1.2";
+  const VERSION = "6.2.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -3529,7 +3528,9 @@ ${base}
     } catch (e) { throw fbError(e); }
   }
   // 다른 기기가 저장하면 바로 가져와요
+  var cmdUnsub = null;
   async function fbWatch() {
+    if (cmdUnsub) { cmdUnsub(); cmdUnsub = null; }
     if (fbUnsub) { fbUnsub(); fbUnsub = null; }
     if (prefUnsub) { prefUnsub(); prefUnsub = null; }
     if (!isGoogle() || !syncOn()) return;
@@ -3539,6 +3540,7 @@ ${base}
         const v = snap.exists() && snap.data();
         if (v && v.deviceId !== syncCfg.deviceId && v.rev > (syncCfg.lastRev || 0)) fbIncoming();
       }, () => {});
+      cmdUnsub = fb.F.onSnapshot(fb.F.doc(fb.db, "users", syncCfg.uid, "app", "live"), snap => { if (snap.exists()) liveCommand(snap.data()); }, () => {});
       prefUnsub = fb.F.onSnapshot(fb.F.doc(fb.db, "users", syncCfg.uid, "app", "prefs"), snap => {
         const v = snap.exists() && snap.data();
         if (v && v.deviceId !== syncCfg.deviceId) prefSync();
@@ -3829,6 +3831,7 @@ ${base}
     if (syncCfg.gistId !== gistId) syncCfg = { deviceId: syncCfg.deviceId, lastRev: 0, dirty: syncDirty };
     syncCfg = Object.assign(syncCfg, { mode: "gist", uid: "", token, gistId, lastErr: null });
     saveSyncCfg();
+    if (cmdUnsub) { cmdUnsub(); cmdUnsub = null; }
     if (fbUnsub) { fbUnsub(); fbUnsub = null; }
     await syncFirst();
   }
@@ -3859,6 +3862,7 @@ ${base}
   }
   function syncDisconnect() {
     clearTimeout(syncTimer);
+    if (cmdUnsub) { cmdUnsub(); cmdUnsub = null; }
     if (fbUnsub) { fbUnsub(); fbUnsub = null; }
     if (prefUnsub) { prefUnsub(); prefUnsub = null; }
     if (isGoogle()) {
@@ -4973,7 +4977,7 @@ ${base}
     return t.acc + (t.paused ? 0 : Math.max(0, (Date.now() - t.start) / 1000));
   }
   function timerTotal() { const t = S.timer, x = t && S.tasks.find(v => v.id === t.taskId); return ((x && x.spent) || 0) + timerElapsed(); }
-  function timerCommit(silent) {
+  function timerCommit(silent, when) {
     const t = S.timer; if (!t) return;
     const x = S.tasks.find(v => v.id === t.taskId);
     let sec = Math.round(timerElapsed());
@@ -4981,7 +4985,7 @@ ${base}
     S.timer = null;
     if (x && sec >= 1) {
       x.spent = (x.spent || 0) + sec;
-      const k = key(today());
+      const k = key(when || today());
       S.focusLog[k] = Math.min(86400, (S.focusLog[k] || 0) + sec);
       if (!silent) toast(`${x.name} · ${fmtSpent(sec)} 기록됨${x.spent > sec ? " (누적 " + fmtSpent(x.spent) + ")" : ""}${capped ? " · 한 번에 최대 12시간까지만 기록돼요" : ""}`);
       if (!silent && notifCfg().timer) sendNotif("타이머 완료", `${x.name} · ${fmtSpent(sec)} 기록됨`);
@@ -7223,11 +7227,10 @@ ${base}
   }
 
   // ===== v6.0.0: 태블릿 대시보드 (읽기만 해요) =====
-  const DASH_CACHE = "habit-tracker-dash-cache", DASH_CITY = "habit-tracker-dash-city", DASH_WX = "habit-tracker-dash-weather";
-  const CITIES = { 서울: [37.57, 126.98], 인천: [37.46, 126.71], 수원: [37.26, 127.03], 성남: [37.42, 127.13], 고양: [37.66, 126.83], 용인: [37.24, 127.18], 춘천: [37.88, 127.73], 강릉: [37.75, 128.88], 청주: [36.64, 127.49], 대전: [36.35, 127.38], 세종: [36.48, 127.29], 전주: [35.82, 127.15], 광주: [35.16, 126.85], 목포: [34.81, 126.39], 대구: [35.87, 128.60], 포항: [36.02, 129.34], 부산: [35.18, 129.08], 울산: [35.54, 129.31], 창원: [35.23, 128.68], 제주: [33.50, 126.53] };
+  const DASH_CACHE = "habit-tracker-dash-cache", DASH_WX = "habit-tracker-dash-weather";
+  const CITY = "수원", CITY_AT = [37.26, 127.03];
   let dashData = false, dashAuth = "wait", dashMsg = "", dashLiveMsg = "", dashLiveDoc = null, dashHidden = "", dashMsgUser = "", dashUnsub = [], dashLock = null;
   const dq = id => document.getElementById(id);
-  const dashCity = () => { const c = lsJSON(DASH_CITY, "서울"); return CITIES[c] ? c : "서울"; };
 
   function dashApply(d) {   // 받은 기록을 메모리에만 올려요 (저장하지 않아요)
     S = {
@@ -7240,10 +7243,40 @@ ${base}
     dashData = true;
   }
   // 실행 중이거나 일시정지한 타이머 가운데 가장 최근 것 (12시간이 지나면 잊어요)
+  const sameTimer = (a, b) => !!a && !!b && a.start === b.start && a.acc === b.acc && a.paused === b.paused;
   function dashTimer(live, now) {
-    return Object.values((live && live.devices) || {}).filter(v => v && v.timer && Number(v.timer.start) > 0)
-      .filter(v => now - (v.timer.paused ? v.at : v.timer.start) < 12 * 3600e3)
-      .sort((a, b) => b.at - a.at).map(v => v.timer)[0] || null;
+    const cmds = (live && live.cmds) || {};
+    return Object.entries((live && live.devices) || {}).filter(([, v]) => v && v.timer && Number(v.timer.start) > 0)
+      .filter(([, v]) => now - (v.timer.paused ? v.at : v.timer.start) < 12 * 3600e3)
+      .sort(([, a], [, b]) => b.at - a.at)
+      .map(([device, v]) => {
+        const from = { start: v.timer.start, acc: v.timer.acc, paused: v.timer.paused };
+        const c = cmds[device], wait = c && sameTimer(c.from, from) ? c.to : null;   // 폰이 아직 반영 안 한 조작
+        return { ...v.timer, ...wait, device, from, wait: !!wait };
+      }).filter(t => !t.stop)[0] || null;
+  }
+  // 태블릿은 기록을 직접 바꾸지 않고, 폰에 "이렇게 해 주세요"만 남겨요
+  async function dashControl(action) {
+    const t = dashTimer(dashLiveDoc, Date.now()); if (!t || !fbApi || !fbApi.auth.currentUser) return;
+    const at = Date.now(), run = t.acc + (t.paused ? 0 : Math.max(0, (at - t.start) / 1000));
+    const to = action === "tm-stop" ? { start: t.start, acc: run, paused: true, stop: true }
+      : t.paused ? { start: at, acc: t.acc, paused: false } : { start: t.start, acc: run, paused: true };
+    const cmd = { from: t.from, to, at };
+    dashLiveDoc = { ...dashLiveDoc, cmds: { ...dashLiveDoc.cmds, [t.device]: cmd } };
+    dashMsgUser = action === "tm-stop" ? "타이머를 끝냈어요. 폰에서 앱을 열면 기록돼요" : "";
+    dashTick(); dashRender();
+    try {
+      const F = fbApi.F;
+      await F.setDoc(F.doc(fbApi.db, "users", fbApi.auth.currentUser.uid, "app", "live"), { cmds: { [t.device]: cmd } }, { mergeFields: ["cmds." + t.device] });
+    } catch (e) { dashMsgUser = "타이머를 바꾸지 못했어요: " + (e.code || e.message); dashRender(); }
+  }
+  // 폰: 태블릿에서 누른 것을 누른 시각 기준으로 반영해요. 그사이 폰에서 바꿨으면 폰이 우선이에요
+  function liveCommand(live) {
+    const c = live && live.cmds && live.cmds[syncCfg.deviceId], t = S && S.timer;
+    if (!isGoogle() || !c || !c.to || !sameTimer(c.from, t)) return;
+    t.start = Number(c.to.start); t.acc = Math.max(0, Number(c.to.acc) || 0); t.paused = !!c.to.paused;
+    if (c.to.stop) { timerCommit(false, new Date(c.at)); render(); }
+    else { save(); render(); }
   }
   function dashTakeLive(live) {
     dashLiveDoc = live;
@@ -7292,17 +7325,17 @@ ${base}
   }
   function dashWeather() {
     const w = lsJSON(DASH_WX, null);
-    if (!w || w.city !== dashCity() || Date.now() - w.at > 6 * 3600e3) return dashMsg === "wx" ? "날씨를 불러오지 못했어요" : "날씨 불러오는 중…";
+    if (!w || w.city !== CITY || Date.now() - w.at > 6 * 3600e3) return dashMsg === "wx" ? "날씨를 불러오지 못했어요" : "날씨 불러오는 중…";
     const c = w.code, sky = c === 0 ? "☀️ 맑음" : c <= 2 ? "🌤️ 구름 조금" : c === 3 ? "☁️ 흐림" : c <= 48 ? "🌫️ 안개" : c <= 67 ? "🌧️ 비" : c <= 77 ? "❄️ 눈" : c <= 82 ? "🌦️ 소나기" : c <= 86 ? "🌨️ 소낙눈" : "⛈️ 뇌우";
-    return `<strong>${sky} ${Math.round(w.temp)}°</strong><small>최고 ${Math.round(w.max)}° · 최저 ${Math.round(w.min)}° · 강수 ${w.rain ?? 0}%</small>`;
+    return `<strong>${sky} ${Math.round(w.temp)}°</strong><small>${CITY} · 최고 ${Math.round(w.max)}° · 최저 ${Math.round(w.min)}° · 강수 ${w.rain ?? 0}%</small>`;
   }
   async function dashFetchWeather() {
-    const city = dashCity(), [lat, lon] = CITIES[city];
+    const [lat, lon] = CITY_AT;
     try {
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto`);
       if (!res.ok) throw new Error(res.status);
       const j = await res.json();
-      lsPut(DASH_WX, { city, at: Date.now(), temp: j.current.temperature_2m, code: j.current.weather_code, max: j.daily.temperature_2m_max[0], min: j.daily.temperature_2m_min[0], rain: j.daily.precipitation_probability_max[0] });
+      lsPut(DASH_WX, { city: CITY, at: Date.now(), temp: j.current.temperature_2m, code: j.current.weather_code, max: j.daily.temperature_2m_max[0], min: j.daily.temperature_2m_min[0], rain: j.daily.precipitation_probability_max[0] });
       dashMsg = "";
     } catch (e) { dashMsg = "wx"; }
     if (dq("db-wx")) dq("db-wx").innerHTML = dashWeather();
@@ -7338,9 +7371,10 @@ ${base}
     const run = t.acc + (t.paused ? 0 : Math.max(0, (Date.now() - t.start) / 1000)), total = (t.spent || 0) + run;
     box.dataset.id = id;
     box.classList.toggle("paused", !!t.paused);
+    dq("db-ttoggle").textContent = t.paused ? "▶ 다시 시작" : "⏸ 일시정지";
     dq("db-tname").textContent = t.name;
     dq("db-ttime").textContent = fmtClock(total);
-    dq("db-tsub").textContent = `${t.paused ? "일시정지" : "측정 중"} · 이번 ${fmtClock(run)}${t.est ? " · 예상 " + fmtMin(t.est) : ""}`;
+    dq("db-tsub").textContent = `${t.paused ? "일시정지" : "측정 중"} · 이번 ${fmtClock(run)}${t.est ? " · 예상 " + fmtMin(t.est) : ""}${t.wait ? " · 폰에서 앱을 열면 반영돼요" : ""}`;
     dq("db-tbar").style.width = t.est ? Math.min(100, total / (t.est * 60) * 100) + "%" : "0";
     chip.textContent = `${t.paused ? "⏸" : "⏱"} ${t.name} ${fmtClock(total)}`;
   }
@@ -7384,11 +7418,9 @@ ${base}
     syncCfg = { deviceId: "dash" };   // 일반 동기화는 켜지 않아요
     const box = document.createElement("div"); box.id = "dash";
     box.innerHTML = `<header><div id="db-time"></div><div id="db-date"></div><div id="db-wx">${dashWeather()}</div>
-        <div class="db-tools"><button id="db-city" data-db="cities" aria-label="날씨 지역 바꾸기">📍 ${dashCity()}</button>
-        <button data-db="install"${matchMedia("(display-mode: standalone)").matches ? " hidden" : ""}>앱으로 설치</button>
+        <div class="db-tools"><button data-db="install"${matchMedia("(display-mode: standalone)").matches ? " hidden" : ""}>앱으로 설치</button>
         <button data-db="full">전체 화면</button><button data-db="exit">나가기</button></div></header>
       <div id="db-note" role="status"></div>
-      <div id="db-cities" data-db="cities-close" hidden><div>${Object.keys(CITIES).map(c => `<button data-db="city">${c}</button>`).join("")}</div></div>
       <div id="db-login" hidden>
         <form id="db-form"><input id="db-email" type="email" autocomplete="username" placeholder="이메일" aria-label="이메일" required>
           <input id="db-pass" type="password" autocomplete="current-password" placeholder="태블릿 비밀번호" aria-label="태블릿 비밀번호" required>
@@ -7399,7 +7431,7 @@ ${base}
       <main id="db-pages"><div class="db-page" id="db-today"></div><div class="db-page" id="db-habits"></div><div class="db-page" id="db-ahead"></div></main>
       <nav id="db-dots">${["오늘", "습관", "앞으로"].map((n, i) => `<button data-db="go" data-i="${i}"${i ? "" : ' class="on"'}>${n}</button>`).join("")}</nav>
       <button id="db-chip" data-db="show" hidden></button>
-      <div id="db-timer" data-db="hide" hidden><div id="db-tname"></div><div id="db-ttime"></div><div id="db-tsub"></div><div class="db-bar"><i id="db-tbar"></i></div><small>화면을 누르면 작게 접어요</small></div>`;
+      <div id="db-timer" data-db="hide" hidden><div id="db-tname"></div><div id="db-ttime"></div><div id="db-tsub"></div><div class="db-bar"><i id="db-tbar"></i></div><div class="db-ctl"><button id="db-ttoggle" data-db="tm-toggle"></button><button data-db="tm-stop">✓ 끝내기</button></div><small>화면을 누르면 작게 접어요</small></div>`;
     document.body.classList.add("dash");
     document.body.appendChild(box);
     const pages = dq("db-pages");
@@ -7414,12 +7446,7 @@ ${base}
       if (a === "go") pages.scrollTo({ left: pages.clientWidth * +el.dataset.i, behavior: "smooth" });
       else if (a === "hide") { dashHidden = el.dataset.id; dashTick(); }
       else if (a === "show") { dashHidden = ""; dashTick(); }
-      else if (a === "cities") dq("db-cities").hidden = false;
-      else if (a === "cities-close") dq("db-cities").hidden = true;
-      else if (a === "city") {
-        lsPut(DASH_CITY, el.textContent); dq("db-city").textContent = "📍 " + el.textContent; dq("db-cities").hidden = true;
-        dq("db-wx").textContent = "날씨 불러오는 중…"; dashFetchWeather();
-      }
+      else if (a === "tm-toggle" || a === "tm-stop") dashControl(a);
       else if (a === "install") {
         if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); }
         else { dashMsgUser = "브라우저 메뉴(⋮ 또는 공유)에서 '홈 화면에 추가'를 눌러 주세요"; dashRender(); }
