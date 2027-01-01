@@ -1,5 +1,6 @@
 // 습관 트래커의 할 일·숙제·일정·습관을 D1 한 줄에 보관해요 (Cloudflare Worker).
-// - 읽기 주소는 없어요. 저장된 내용은 Cloudflare 계정 주인만 계정 안에서 볼 수 있어요.
+// - 저장된 내용을 돌려주는 주소는 없어요. Cloudflare 계정 주인만 계정 안에서 볼 수 있어요.
+// - /inbox 는 반대 방향이에요: Claude가 D1 inbox 에 적어 둔 새 할 일·습관을 주인의 앱이 가져가요.
 // - Firebase 로그인 토큰을 확인하고, 주인 계정이 아니면 본문을 읽지 않고 거절해요.
 // - 주인이 누구인지는 Worker 설정(OWNER_SALT, OWNER_HASH)에만 있고 이 파일에는 없어요.
 const KEYS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
@@ -57,7 +58,8 @@ export default {
     };
     const say = (status, body) => new Response(body ? JSON.stringify(body) : null, { status, headers: { ...cors, "content-type": "application/json" } });
     if (req.headers.get("origin") !== env.ALLOWED_ORIGIN) return say(403, { error: "origin" });
-    if (new URL(req.url).pathname !== "/") return say(404, { error: "path" });
+    const path = new URL(req.url).pathname;
+    if (path !== "/" && path !== "/inbox") return say(404, { error: "path" });
     if (req.method === "OPTIONS") return say(204);
     if (!["GET", "PUT", "DELETE"].includes(req.method)) return say(405, { error: "method" });
     try {
@@ -66,8 +68,21 @@ export default {
       if (!user) return say(401, { error: "login" });
       if (!await isOwner(user, env)) return say(403, { error: "owner" });
 
+      if (path === "/inbox") {
+        if (req.method === "GET") {
+          const r = await env.DB.prepare("SELECT id, kind, data FROM inbox WHERE added_at IS NULL ORDER BY id LIMIT 50").all();
+          return say(200, { ok: true, items: r.results.map(x => ({ id: x.id, kind: x.kind, data: JSON.parse(x.data) })) });
+        }
+        if (req.method !== "PUT") return say(405, { error: "method" });
+        const text = await readLimited(req); if (text === null) return say(413, { error: "size" });
+        let done; try { done = JSON.parse(text).done; } catch (e) { return say(400, { error: "json" }); }
+        if (!Array.isArray(done) || !done.length || done.length > 50 || !done.every(n => Number.isSafeInteger(n) && n > 0)) return say(400, { error: "shape" });
+        await env.DB.prepare("UPDATE inbox SET added_at = ?1 WHERE added_at IS NULL AND id IN (SELECT value FROM json_each(?2))").bind(new Date().toISOString(), JSON.stringify(done)).run();
+        return say(200, { ok: true });
+      }
+
       if (req.method === "GET") return say(200, { ok: true });   // 주인 계정인지만 알려 줘요. 내용은 돌려주지 않아요
-      if (req.method === "DELETE") { await env.DB.prepare("DELETE FROM snapshot").run(); return say(200, { ok: true }); }
+      if (req.method === "DELETE") { await env.DB.prepare("DELETE FROM snapshot").run(); await env.DB.prepare("DELETE FROM inbox").run(); return say(200, { ok: true }); }
 
       const text = await readLimited(req);
       if (text === null) return say(413, { error: "size" });

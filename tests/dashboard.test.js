@@ -64,18 +64,22 @@ async function open(query, { docs = {}, deny = [], ls = {}, weather = true, cloc
   return { ctx, page, errors };
 }
 // Claude 로 보내는 요청은 가짜 서버가 받아 적어요
-async function openClaude({ status = 200, ls = {}, docs = {}, query = "" } = {}) {
-  const calls = [], state = { ...sample(), notes: { [day(0)]: "비밀일기" }, workouts: [{ id: "w1", date: day(0), minutes: 77, memo: "운동메모" }], focusLog: { [day(0)]: 4321 } };
+async function openClaude({ status = 200, ls = {}, docs = {}, query = "", inbox = [] } = {}) {
+  const calls = [], acks = [], state = { ...sample(), notes: { [day(0)]: "비밀일기" }, workouts: [{ id: "w1", date: day(0), minutes: 77, memo: "운동메모" }], focusLog: { [day(0)]: 4321 } };
   state.tasks.push({ id: "t2", name: "오래된 숙제", category: "life", due: day(-40), done: true, doneAt: day(-40) });
   const o = await open(query, { docs, viewport: { width: 390, height: 800 }, ls: { "habit-tracker-sync": JSON.stringify({ mode: "google", uid: "u1", email: "a@example.com", deviceId: "phone", lastRev: 0 }),
     "habit-tracker-onboarded": "1", "habit-tracker-tutorial-v3": "1", "habit-tracker-v4": JSON.stringify(state), "habit-tracker-openai-key": "sk-SECRETKEY123", "habit-tracker-ddays": JSON.stringify(state.ddays), ...ls },
     before: ctx => ctx.route("https://*.workers.dev/**", r => {
       const q = r.request(), cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+      if (new URL(q.url()).pathname === "/inbox" && q.method() !== "OPTIONS") {
+        if (q.method() === "PUT") acks.push(JSON.parse(q.postData()).done);
+        return r.fulfill({ status, headers: cors, body: JSON.stringify(q.method() === "GET" ? { ok: true, items: inbox } : { ok: true }) });
+      }
       if (q.method() !== "OPTIONS") calls.push({ m: q.method(), auth: q.headers().authorization, body: q.postData() });
       r.fulfill({ status: q.method() === "OPTIONS" ? 204 : status, headers: cors, body: q.method() === "OPTIONS" ? "" : "{}" });
     }) });
   const settings = async () => { await o.page.evaluate(() => { document.querySelectorAll("#inst,#gate,#onb,#tut").forEach(x => x.remove()); showSettings(); }); await o.page.click('.sg-row:has-text("계정·동기화")'); };
-  return { ...o, calls, settings };
+  return { ...o, calls, acks, settings };
 }
 const writes = p => p.evaluate(() => window.__writes || []);
 const text = (p, sel) => p.locator(sel).innerText();
@@ -286,6 +290,34 @@ const tests = {
     await page.waitForTimeout(8000);
     assert.ok(calls.length <= 3, "너무 자주 보내지 않아요: " + calls.length);
     assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 부탁한 할 일과 습관이 한 번만 들어가고, 되돌릴 수 있어요"() {
+    const ls = { "habit-tracker-claude": "u1", "habit-tracker-pref-base": JSON.stringify({ uid: "u1", ls: { "habit-tracker-claude": "u1" } }) };
+    const inbox = [
+      { id: 4, kind: "task", data: { name: "수학 <b>숙제</b>", due: "2030-01-02", category: "생활", priority: "high", est: 20, done: true, id: "t1", evil: 1 } },
+      { id: 5, kind: "habit", data: { name: "책 읽기", type: "number", unit: "쪽", target: 10, goal: { mode: "weekly", n: 4 } } },
+      { id: 6, kind: "settings", data: { name: "x" } }, { id: 7, kind: "task", data: {} }];
+    const { page, acks, calls, errors, ctx } = await openClaude({ ls, inbox });
+    await page.waitForSelector("text=Claude가 2개를 추가했어요", { timeout: 10000 });
+    const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("habit-tracker-v4")));
+    let s = await state();
+    assert.strictEqual(s.tasks.length, 3); assert.strictEqual(s.habits.length, 2);
+    assert.strictEqual(s.tasks.find(t => t.id === "t1").name, "수학 문제집", "있던 할 일은 그대로예요");
+    const t = s.tasks.find(t => t.id === "claude4"), h = s.habits.find(h => h.id === "claude5");
+    assert.deepStrictEqual([t.name, t.due, t.category, t.priority, t.est, t.done, t.evil], ["수학 <b>숙제</b>", "2030-01-02", "life", "high", 20, false, undefined]);
+    assert.deepStrictEqual([h.type, h.target, h.unit, h.goal.mode, h.goal.n], ["number", 10, "쪽", "weekly", 4]);
+    await page.waitForTimeout(400); assert.deepStrictEqual(acks, [[4, 5, 6, 7]]);
+    await page.click("text=되돌리기"); s = await state();
+    assert.deepStrictEqual([s.tasks.length, s.habits.length], [2, 1]);
+    await page.evaluate(() => { claudeInAt = 0; }); await page.waitForTimeout(3000);   // 다 넣었다는 알림이 안 닿아서 또 와도
+    s = await state(); assert.deepStrictEqual([s.tasks.length, s.habits.length], [2, 1], "되돌린 것은 다시 안 들어가요");
+    await page.waitForTimeout(8000); assert.ok(calls.some(c => c.m === "PUT"));
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 꺼져 있으면 아무것도 넣지 않아요"() {
+    const { page, acks, ctx } = await openClaude({ inbox: [{ id: 1, kind: "task", data: { name: "몰래" } }] });
+    await page.waitForTimeout(5000);
+    assert.ok(!(await page.evaluate(() => localStorage.getItem("habit-tracker-v4"))).includes("몰래")); assert.deepStrictEqual(acks, []); await ctx.close();
   },
   async "Claude: 다른 계정이면 내용은 보내지 않고 켜지지 않아요"() {
     const { page, calls, errors, ctx, settings } = await openClaude({ status: 403 });

@@ -14,7 +14,8 @@ globalThis.fetch = async () => keysUp ? Response.json({ keys: [jwk] }) : new Res
 
 const db = new DatabaseSync(":memory:");
 db.exec("CREATE TABLE snapshot (id INTEGER PRIMARY KEY CHECK (id = 1), rev INTEGER NOT NULL, received_at TEXT NOT NULL, data TEXT NOT NULL CHECK (json_valid(data)))");
-const DB = { prepare: sql => { let args = []; const o = { bind: (...a) => (args = a, o), run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }) }; return o; } };
+db.exec("CREATE TABLE inbox (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), kind TEXT NOT NULL CHECK (kind IN ('task','habit')), data TEXT NOT NULL CHECK (json_valid(data)), added_at TEXT)");
+const DB = { prepare: sql => { let args = []; const o = { bind: (...a) => (args = a, o), all: async () => ({ results: db.prepare(sql).all(...args) }), run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }) }; return o; } };
 const ORIGIN = "https://app.example", OWNER = "owner@example.com", PROJECT = "demo";
 const env = { DB, ALLOWED_ORIGIN: ORIGIN, FIREBASE_PROJECT: PROJECT, OWNER_SALT: "salt", OWNER_HASH: createHash("sha256").update("salt:" + OWNER).digest("hex") };
 
@@ -72,7 +73,20 @@ const tests = {
     assert.strictEqual((await call("PUT", { auth: me, path: "/x", body: put(99) })).status, 404);
     assert.strictEqual(row().rev, 3);
   },
-  "끄면 지워져요": async () => { assert.strictEqual((await call("DELETE", { auth: me })).status, 200); assert.strictEqual(row(), undefined); }
+  "새 할 일은 주인만 가져가고, 넣었다고 알리면 다시 안 줘요": async () => {
+    const add = db.prepare("INSERT INTO inbox (kind, data) VALUES (?, ?)"); add.run("task", '{"name":"영어"}'); add.run("habit", '{"name":"물"}');
+    for (const auth of [undefined, await token({ email: "family@example.com" })]) for (const m of ["GET", "PUT"]) {
+      const r = await call(m, { auth, path: "/inbox", body: m === "PUT" ? { done: [1, 2] } : undefined });
+      assert.strictEqual(r.status, auth ? 403 : 401); assert.ok(!r.body.items);
+    }
+    let r = await call("GET", { auth: me, path: "/inbox" });
+    assert.deepStrictEqual(r.body.items, [{ id: 1, kind: "task", data: { name: "영어" } }, { id: 2, kind: "habit", data: { name: "물" } }]);
+    for (const body of ["{", {}, { done: [] }, { done: ["1"] }, { done: [0] }, { done: Array(51).fill(1) }]) assert.strictEqual((await call("PUT", { auth: me, path: "/inbox", body })).status, 400);
+    assert.strictEqual((await call("DELETE", { auth: me, path: "/inbox" })).status, 405);
+    assert.strictEqual((await call("PUT", { auth: me, path: "/inbox", body: { done: [1] } })).status, 200);
+    assert.deepStrictEqual((await call("GET", { auth: me, path: "/inbox" })).body.items.map(x => x.id), [2]);
+  },
+  "끄면 지워져요": async () => { assert.strictEqual((await call("DELETE", { auth: me })).status, 200); assert.strictEqual(row(), undefined); assert.strictEqual(db.prepare("SELECT count(*) n FROM inbox").get().n, 0); }
 };
 let failed = 0;
 for (const [n, f] of Object.entries(tests)) { try { await f(); console.log("PASS", n); } catch (e) { failed++; console.log("FAIL", n, "\n ", e.message); } }
