@@ -1111,6 +1111,8 @@
     :root:not([data-theme]) .glide-group { background:#2c2c2e; }
   }
   body[data-tab="task"] #filters { margin-left:0; margin-right:0; padding:4px; }
+  /* 넓은 화면: 분류 필터의 왼쪽을 입력창·카드 줄에 맞춰요 */
+  @media (min-width:744px) { body[data-tab="task"] #filters { margin-left:max(0px, calc((100% - 1240px) / 2)); } }
   .pl-tx .pl-n, .pl-tx .pl-m { display:block; }
   body.modal-open .tabs { display:flex !important; }
   .dd-edit { background:none; border:0; padding:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
@@ -1136,6 +1138,8 @@
   .choice-pop button[aria-selected="true"] { background:var(--blue-soft); color:var(--blue); font-weight:700; }
   .choice-pop button:focus-visible { outline:2px solid var(--blue); }
   html.theme-transitioning .overlay.open .sheet { animation:none !important; }
+  /* 테마를 바꾼 뒤에 열기 애니메이션이 다시 실행되지 않게 */
+  .overlay.open:not(.closing) .sheet.settled { animation:none !important; }
   ::view-transition-old(root) { animation:none; }
   .plan-timeline .pl-head { flex-wrap:wrap; row-gap:10px; }
   .plan-timeline .pl-row[data-tid] .pl-b { display:grid; grid-template-columns:30px minmax(0,1fr) repeat(3,36px); gap:8px; }
@@ -1346,7 +1350,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.1.0";
+  const VERSION = "6.1.2";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -1384,6 +1388,7 @@
       root.style.setProperty("--theme-y", y + "px");
       root.style.setProperty("--theme-radius", radius + "px");
       root.classList.add("theme-transitioning");
+      document.querySelector(".overlay.open .sheet")?.classList.add("settled");
       const transition = document.startViewTransition(update);
       transition.finished.finally(() => root.classList.remove("theme-transitioning"));
       themeFirstRun = false;
@@ -4637,6 +4642,7 @@ ${base}
     modalDirty = false;
     modal.classList.remove("closing");
     const sh = modal.querySelector(".sheet"), src = modalFrom || (fresh && modalOpener?.closest("button,[role=button]")); modalFrom = null;
+    if (fresh) sh?.classList.remove("settled");
     if (sh) { sh.classList.remove("from-fab"); sh.style.transform = ""; sh.style.transition = ""; sh.style.opacity = ""; sh.style.willChange = ""; delete sh.dataset.dragclose; }
     if (sh && src && src.isConnected) {
       const fr = src.getBoundingClientRect(); modal.classList.add("open");
