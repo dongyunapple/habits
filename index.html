@@ -10,6 +10,7 @@
 <meta name="description" content="습관 트래커 — 매일의 습관과 할일을 가볍게 기록하는 앱">
 <meta name="theme-color" content="#007aff">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if (/[?&]tablet\b/.test(location.search)) { document.querySelector('link[rel="manifest"]').href = "tablet.webmanifest"; document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "습관 대시보드"; document.title = "습관 대시보드"; }</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1239,6 +1240,8 @@
   #db-date { font-size:24px; font-weight:600; }
   #db-wx strong { display:block; font-size:28px; } #db-wx small { color:#8e8e93; font-size:15px; }
   .db-tools { margin-left:auto; display:flex; gap:8px; font-size:14px; opacity:.6; white-space:nowrap; }
+  #db-cities { position:absolute; inset:0; z-index:3; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; padding:24px; }
+  #db-cities > div { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; width:min(640px,100%); max-height:100%; overflow-y:auto; }
   #db-note { color:#ff9f0a; font-size:14px; padding:0 24px; }
   #dash #db-login { align-self:center; background:#0a84ff; margin:8px; }
   #db-pages { flex:1; min-height:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
@@ -1316,11 +1319,7 @@
 <script>
   const KEY = "habit-tracker-v4";
   // v6.0.0: 태블릿 대시보드 (보기 전용). 주소에 ?tablet 을 붙이거나 설정에서 켜요
-  const DASH_KEY = "habit-tracker-dash";
-  const DASH = (() => {
-    try { if (/[?&]tablet\b/.test(location.search)) localStorage.setItem(DASH_KEY, "1"); return localStorage.getItem(DASH_KEY) === "1"; }
-    catch (e) { return /[?&]tablet\b/.test(location.search); }
-  })();
+  const DASH = /[?&]tablet\b/.test(location.search);
   let dashLive = { man: {}, skip: null };   // 태블릿이 폰에서 받은 시간표 배치
   const QUICK_KEY = "habit-tracker-openai-quick-models";
   const OLD_KEYS = ["habit-tracker-v3", "habit-tracker-v2"];
@@ -1349,7 +1348,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.0.0";
+  const VERSION = "6.0.1";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -7272,7 +7271,7 @@ ${base}
   // ===== v6.0.0: 태블릿 대시보드 (읽기만 해요) =====
   const DASH_CACHE = "habit-tracker-dash-cache", DASH_CITY = "habit-tracker-dash-city", DASH_WX = "habit-tracker-dash-weather";
   const CITIES = { 서울: [37.57, 126.98], 인천: [37.46, 126.71], 수원: [37.26, 127.03], 성남: [37.42, 127.13], 고양: [37.66, 126.83], 용인: [37.24, 127.18], 춘천: [37.88, 127.73], 강릉: [37.75, 128.88], 청주: [36.64, 127.49], 대전: [36.35, 127.38], 세종: [36.48, 127.29], 전주: [35.82, 127.15], 광주: [35.16, 126.85], 목포: [34.81, 126.39], 대구: [35.87, 128.60], 포항: [36.02, 129.34], 부산: [35.18, 129.08], 울산: [35.54, 129.31], 창원: [35.23, 128.68], 제주: [33.50, 126.53] };
-  let dashData = false, dashAuth = "wait", dashMsg = "", dashLiveMsg = "", dashLiveDoc = null, dashHidden = "", dashUnsub = [], dashLock = null;
+  let dashData = false, dashAuth = "wait", dashMsg = "", dashLiveMsg = "", dashLiveDoc = null, dashHidden = "", dashMsgUser = "", dashUnsub = [], dashLock = null;
   const dq = id => document.getElementById(id);
   const dashCity = () => { const c = lsJSON(DASH_CITY, "서울"); return CITIES[c] ? c : "서울"; };
 
@@ -7363,7 +7362,7 @@ ${base}
   }
   function dashRender() {
     const note = dq("db-note");
-    note.textContent = [dashAuth === "out" ? "" : dashLiveMsg, navigator.onLine === false ? "인터넷이 끊겨 마지막 내용을 보여 드려요" : ""].filter(Boolean).join(" · ");
+    note.textContent = [dashMsgUser, dashAuth === "out" ? "" : dashLiveMsg, navigator.onLine === false ? "인터넷이 끊겨 마지막 내용을 보여 드려요" : ""].filter(Boolean).join(" · ");
     dq("db-login").hidden = dashAuth !== "out";
     if (!dashData) {
       ["db-today", "db-habits", "db-ahead"].forEach(id => dashPut(id, dbEmpty(dashAuth === "out" ? "로그인하면 내용이 보여요" : dashAuth === "in" ? "아직 계정에 올라온 기록이 없어요" : "불러오는 중…")));
@@ -7371,7 +7370,7 @@ ${base}
     }
     const sc = dashSchedule(), hb = dashHabits(), ah = dashAhead();
     dashPut("db-today", sc.head + dbPanel("오늘 시간표", sc.list, "grow"));
-    dashPut("db-habits", dbPanel(`오늘 습관 <small>${hb.rate}</small>`, hb.today) + dbPanel("이번 주", hb.week, "wide"));
+    dashPut("db-habits", dbPanel(`오늘 습관 <small>${hb.rate}</small>`, hb.today) + dbPanel("이번 주", hb.week));
     dashPut("db-ahead", dbPanel("일주일 일정", ah.week) + dbPanel("D-Day", ah.dd) + dbPanel("마감 가까운 할 일", ah.todo));
   }
   function dashTick() {
@@ -7425,9 +7424,11 @@ ${base}
     syncCfg = { deviceId: "dash" };   // 일반 동기화는 켜지 않아요
     const box = document.createElement("div"); box.id = "dash";
     box.innerHTML = `<header><div id="db-time"></div><div id="db-date"></div><div id="db-wx">${dashWeather()}</div>
-        <div class="db-tools"><select id="db-city" aria-label="날씨 지역">${Object.keys(CITIES).map(c => `<option${c === dashCity() ? " selected" : ""}>${c}</option>`).join("")}</select>
+        <div class="db-tools"><button id="db-city" data-db="cities" aria-label="날씨 지역 바꾸기">📍 ${dashCity()}</button>
+        <button data-db="install"${matchMedia("(display-mode: standalone)").matches ? " hidden" : ""}>앱으로 설치</button>
         <button data-db="full">전체 화면</button><button data-db="exit">나가기</button></div></header>
       <div id="db-note" role="status"></div>
+      <div id="db-cities" data-db="cities-close" hidden><div>${Object.keys(CITIES).map(c => `<button data-db="city">${c}</button>`).join("")}</div></div>
       <button id="db-login" data-db="login" hidden>Google로 로그인</button>
       <main id="db-pages"><div class="db-page" id="db-today"></div><div class="db-page" id="db-habits"></div><div class="db-page" id="db-ahead"></div></main>
       <nav id="db-dots">${["오늘", "습관", "앞으로"].map((n, i) => `<button data-db="go" data-i="${i}"${i ? "" : ' class="on"'}>${n}</button>`).join("")}</nav>
@@ -7447,13 +7448,22 @@ ${base}
       if (a === "go") pages.scrollTo({ left: pages.clientWidth * +el.dataset.i, behavior: "smooth" });
       else if (a === "hide") { dashHidden = el.dataset.id; dashTick(); }
       else if (a === "show") { dashHidden = ""; dashTick(); }
+      else if (a === "cities") dq("db-cities").hidden = false;
+      else if (a === "cities-close") dq("db-cities").hidden = true;
+      else if (a === "city") {
+        lsPut(DASH_CITY, el.textContent); dq("db-city").textContent = "📍 " + el.textContent; dq("db-cities").hidden = true;
+        dq("db-wx").textContent = "날씨 불러오는 중…"; dashFetchWeather();
+      }
+      else if (a === "install") {
+        if (installEvt) { const ev = installEvt; installEvt = null; ev.prompt(); }
+        else { dashMsgUser = "브라우저 메뉴(⋮ 또는 공유)에서 '홈 화면에 추가'를 눌러 주세요"; dashRender(); }
+      }
       else if (a === "full") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
-      else if (a === "exit") { try { localStorage.removeItem(DASH_KEY); localStorage.removeItem(DASH_CACHE); } catch (er) {} location.replace(location.pathname); }
+      else if (a === "exit") { try { localStorage.removeItem(DASH_CACHE); } catch (er) {} location.replace(location.pathname); }
       else if (a === "login" && fbApi) {
-        fbApi.U.signInWithPopup(fbApi.auth, new fbApi.U.GoogleAuthProvider()).catch(er => { dq("db-note").textContent = "로그인하지 못했어요: " + er.message; });
+        fbApi.U.signInWithPopup(fbApi.auth, new fbApi.U.GoogleAuthProvider()).then(() => { dashMsgUser = ""; dashRender(); }).catch(er => { dashMsgUser = "로그인하지 못했어요: " + (er.code || er.message); dashRender(); });
       }
     });
-    dq("db-city").addEventListener("change", e => { lsPut(DASH_CITY, e.target.value); dq("db-wx").textContent = "날씨 불러오는 중…"; dashFetchWeather(); });
     const cache = lsJSON(DASH_CACHE, null);
     if (cache && cache.data) { try { dashTakeLive(cache.live); dashApply(cache.data); } catch (e) {} }
     dashRender(); dashTick(); dashFetchWeather(); dashConnect(); dashWake();
@@ -7485,8 +7495,7 @@ ${base}
     });
     document.addEventListener("click", e => {
       if (!e.target.closest('[data-act="dash-on"]')) return;
-      try { localStorage.setItem(DASH_KEY, "1"); } catch (er) {}
-      location.reload();
+      location.href = "?tablet";
     });
   }
 

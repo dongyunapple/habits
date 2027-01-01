@@ -7,9 +7,9 @@ const STUB = {
   "firebase-app": "export const initializeApp = () => ({});",
   "firebase-auth": `const user = { uid: "u1", email: "a@example.com" };
     export const getAuth = () => ({ currentUser: user, authStateReady: async () => {} });
-    export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(a.currentUser)); return () => {}; };
+    export const onAuthStateChanged = (a, cb) => { setTimeout(() => cb(window.__out ? null : a.currentUser)); return () => {}; };
     export class GoogleAuthProvider { setCustomParameters() {} }
-    export const signInWithPopup = async () => ({ user });
+    export const signInWithPopup = async () => { if (window.__out) throw Object.assign(new Error("blocked"), { code: "auth/test-blocked" }); return { user }; };
     export const signOut = async () => {};`,
   "firebase-firestore": `window.__docs = window.__docs || {}; window.__writes = []; const subs = {};
     const snap = p => ({ exists: () => !!window.__docs[p], data: () => window.__docs[p] });
@@ -37,7 +37,7 @@ const timer = (o = {}) => ({ name: "수학 문제집", start: Date.now() - 65000
 const liveDoc = t => ({ devices: { phone: { at: Date.now(), planAt: 0, timer: t, man: {}, skip: null } } });
 
 let base, browser;
-async function open(query, { docs = {}, deny = [], ls = {}, weather = true, clock = false, viewport = { width: 1280, height: 800 } } = {}) {
+async function open(query, { docs = {}, deny = [], ls = {}, weather = true, clock = false, signedOut = false, viewport = { width: 1280, height: 800 } } = {}) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
   await ctx.route("https://www.gstatic.com/firebasejs/**", r => {
     const name = Object.keys(STUB).find(n => r.request().url().includes(n));
@@ -46,10 +46,10 @@ async function open(query, { docs = {}, deny = [], ls = {}, weather = true, cloc
   await ctx.route("https://fonts.**", r => r.abort());
   await ctx.route("https://api.open-meteo.com/**", r => weather ? r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" },
     body: JSON.stringify({ current: { temperature_2m: 3.4, weather_code: 0 }, daily: { temperature_2m_max: [6], temperature_2m_min: [-2], precipitation_probability_max: [20] } }) }) : r.abort());
-  await ctx.addInitScript(([docs, deny, ls]) => {
-    window.__docs = docs; window.__deny = deny;
+  await ctx.addInitScript(([docs, deny, ls, out]) => {
+    window.__docs = docs; window.__deny = deny; window.__out = out;
     if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", 1); for (const k in ls) localStorage.setItem(k, ls[k]); }
-  }, [docs, deny, ls]);
+  }, [docs, deny, ls, signedOut]);
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message));
   if (clock) await page.clock.install();
@@ -113,6 +113,41 @@ const tests = {
       assert.deepStrictEqual(await writes(page), []);
       assert.deepStrictEqual(errors, []); await ctx.close();
     }
+  },
+  async "태블릿: 습관 쪽 두 칸의 윗줄이 맞아요"() {
+    const { page, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(sample()) } });
+    await page.waitForSelector("text=기말고사");
+    const tops = await page.locator("#db-habits .db-panel").evaluateAll(a => a.map(e => e.getBoundingClientRect().top));
+    assert.strictEqual(tops[0], tops[1]); await ctx.close();
+  },
+  async "태블릿: 손으로 눌러 지역을 바꿀 수 있어요"() {
+    const { page, errors, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(sample()) } });
+    await page.click("#db-city");
+    await page.click('#db-cities button:text-is("부산")');
+    assert.strictEqual(await text(page, "#db-city"), "📍 부산");
+    await page.waitForSelector("text=3°");
+    await page.reload(); await page.waitForSelector("#db-city");
+    assert.strictEqual(await text(page, "#db-city"), "📍 부산");
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "태블릿: 따로 설치되는 앱이고, ?tablet 없이 열면 일반 앱이에요"() {
+    const { page, ctx } = await open("?tablet", { docs: { [DATA]: dataDoc(sample()) } });
+    assert.strictEqual(await page.getAttribute('link[rel="manifest"]', "href"), "tablet.webmanifest");
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, "tablet.webmanifest")));
+    assert.deepStrictEqual([m.id, m.start_url, m.name], ["./?tablet", "./?tablet", "습관 대시보드"]);
+    await page.click('[data-db="install"]');
+    assert.ok((await text(page, "#db-note")).includes("홈 화면에 추가"));
+    await page.goto(base);
+    assert.strictEqual(await page.locator("#dash").count(), 0);
+    assert.strictEqual(await page.getAttribute('link[rel="manifest"]', "href"), "manifest.webmanifest");
+    await ctx.close();
+  },
+  async "태블릿: 로그인 실패 이유가 화면에 남아요"() {
+    const { page, ctx } = await open("?tablet", { signedOut: true, clock: true });
+    await page.click("#db-login");
+    await page.clock.runFor(60000);
+    assert.ok((await text(page, "#db-note")).includes("auth/test-blocked"));
+    await ctx.close();
   },
   async "태블릿: live 권한이 없고 날씨가 안 되고 기록이 비어도 화면이 나와요"() {
     const empty = { ...sample(), habits: [], tasks: [], extraClasses: [], ddays: [] };
