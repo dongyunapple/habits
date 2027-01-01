@@ -314,6 +314,37 @@ const tests = {
     await page.waitForTimeout(8000); assert.ok(calls.some(c => c.m === "PUT"));
     assert.deepStrictEqual(errors, []); await ctx.close();
   },
+  async "Claude: 반복 숙제는 생성 요일이 되어야 생기고, 되돌리면 같이 없어져요"() {
+    const ls = { "habit-tracker-claude": "u1", "habit-tracker-pref-base": JSON.stringify({ uid: "u1", ls: { "habit-tracker-claude": "u1" } }) };
+    const wd = new Date().getDay(), rule = (id, c, d, o) => ({ id, kind: "rule", data: { name: "숙제" + id, category: "생활", createDay: c % 7, dueDay: d % 7, ...o } });
+    const inbox = [rule(1, wd, wd + 2), rule(2, wd + 1, wd + 3), rule(3, wd + 6, wd + 1, { from: day(-1) }), rule(4, 9, "x"), { id: 5, kind: "rule", data: { name: "요일 없음" } }];
+    const { page, errors, ctx } = await openClaude({ ls, inbox });
+    await page.waitForSelector("text=Claude가 3개를 추가했어요", { timeout: 10000 });
+    const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("habit-tracker-v4")));
+    let s = await state();
+    assert.deepStrictEqual(s.rules.map(r => r.name), ["숙제1", "숙제2", "숙제3"]);
+    assert.deepStrictEqual(s.tasks.filter(t => t.ruleId).map(t => [t.name, t.due]).sort(), [["숙제1", day(2)], ["숙제3", day(1)]]);
+    await page.click("text=되돌리기"); s = await state();
+    assert.deepStrictEqual([s.rules.length, s.tasks.filter(t => t.ruleId).length], [0, 0]);
+    assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 매주 일정, 보강, D-Day 도 들어가고 되돌릴 수 있어요"() {
+    const ls = { "habit-tracker-claude": "u1", "habit-tracker-pref-base": JSON.stringify({ uid: "u1", ls: { "habit-tracker-claude": "u1" } }) };
+    const inbox = [{ id: 1, kind: "block", data: { name: "기타 연습", kind: "other", days: [1, 3], start: "20:00", end: "21:00" } },
+      { id: 2, kind: "extra", data: { name: "지트", date: day(3), start: "9:00", end: "10:30" } }, { id: 3, kind: "dday", data: { name: "졸업식", date: day(20) } },
+      { id: 4, kind: "block", data: { name: "요일 없음", days: [], start: "20:00", end: "21:00" } }, { id: 5, kind: "extra", data: { name: "거꾸로", date: day(3), start: "10:00", end: "09:00" } },
+      { id: 6, kind: "dday", data: { name: "날짜 없음" } }, { id: 7, kind: "constructor", data: { name: "x" } }];
+    const { page, calls, acks, errors, ctx } = await openClaude({ ls, inbox });
+    await page.waitForSelector("text=Claude가 3개를 추가했어요", { timeout: 10000 });
+    const state = () => page.evaluate(() => ({ ...JSON.parse(localStorage.getItem("habit-tracker-v4")), dd: JSON.parse(localStorage.getItem("habit-tracker-ddays")) }));
+    let s = await state();
+    assert.deepStrictEqual(s.settings.plan.blocks.map(b => b.name), ["학교", "저녁 식사", "기타 연습"]); assert.deepStrictEqual(s.settings.plan.blocks[2].days, [1, 3]);
+    assert.deepStrictEqual(s.extraClasses.map(x => [x.name, x.start, x.end]), [["영어 보강", "17:00", "18:00"], ["지트", "09:00", "10:30"]]);
+    assert.deepStrictEqual(s.dd.map(d => d.name), ["기말고사", "졸업식"]);
+    await page.click("text=되돌리기"); s = await state();
+    assert.deepStrictEqual([s.settings.plan.blocks.length, s.extraClasses.length, s.dd.length], [2, 1, 1]);
+    assert.strictEqual(acks.length, 1); assert.deepStrictEqual(errors, []); await ctx.close();
+  },
   async "Claude: 꺼져 있으면 아무것도 넣지 않아요"() {
     const { page, acks, ctx } = await openClaude({ inbox: [{ id: 1, kind: "task", data: { name: "몰래" } }] });
     await page.waitForTimeout(5000);

@@ -1349,7 +1349,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.4.0";
+  const VERSION = "6.5.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -5246,7 +5246,7 @@ ${base}
         ? `<div class="note"><b>${esc(syncCfg.email || "Google 계정")}</b>으로 자동 동기화 중이에요. 기록·과목·설정·홈 화면·API 키가 자동으로 맞춰져요. AI 대화 내용은 이 기기에만 남아요.</div>
            <label class="inline"><input type="checkbox" id="claude-on" ${claudeOn() ? "checked" : ""}>Claude와 할 일 연결하기</label>
            <div class="note" id="claude-msg" role="status">${esc(claudeText())}</div>
-           <div class="note">할 일·숙제·일정·습관이 바뀔 때마다 보내고, Claude에게 부탁한 새 할 일과 습관은 앱을 열 때 추가돼요. API 키, 운동 기록, 하루 메모는 보내지 않아요. 끄면 보낸 내용도 지워요.</div>
+           <div class="note">할 일·숙제·일정·습관이 바뀔 때마다 보내고, Claude에게 부탁한 새 할 일·습관·일정은 앱을 열 때 추가돼요. API 키, 운동 기록, 하루 메모는 보내지 않아요. 끄면 보낸 내용도 지워요.</div>
            <label>태블릿 비밀번호 <small>(구글 로그인이 안 되는 태블릿용. 구글 비밀번호 말고 새로 정해 주세요)</small><input id="tpw" type="password" autocomplete="new-password" minlength="8" placeholder="8자 이상"></label>
            <div class="btns"><button class="ghost small" data-act="tpw-save">태블릿 비밀번호 저장</button></div>
            <div class="note" id="tpw-msg" role="status"></div>
@@ -7256,13 +7256,31 @@ ${base}
     } catch (e) { claudeErr = claudeWhy(e); claudeWait = Date.now() + (e.status && e.status < 500 ? 600000 : 30000); }
     finally { claudeBusy = false; claudeShow(); }
   }
-  // Claude에게 부탁한 새 할 일·습관을 넣어요. 더하기만 하고, 있던 것은 고치거나 지우지 않아요.
+  // Claude에게 부탁한 새 할 일·습관·반복 숙제·일정을 넣어요. 더하기만 하고, 있던 것은 고치거나 지우지 않아요.
+  const CLAUDE_BOX = {   // 종류마다 어디에 넣는지
+    ...Object.fromEntries([["task", "tasks"], ["habit", "habits"], ["rule", "rules"], ["extra", "extraClasses"]].map(([k, n]) => [k, { get: () => S[n], set: v => { S[n] = v; } }])),
+    block: { max: 30, get: () => normPlan(S.settings.plan).blocks, set: v => { S.settings.plan = normPlan({ ...normPlan(S.settings.plan), blocks: v }); } },
+    dday: { max: 12, get: () => ddays, set: v => { ddays = v; saveDD(); } }
+  };
   function claudeMake(it) {
     const a = plainObj(it.data), id = "claude" + it.id, name = cut(a.name, it.kind === "habit" ? 30 : 120); if (!name) return null;   // id가 같아서 두 기기가 받아도 하나예요
+    if (it.kind === "dday") return ddayClean([{ id, name, date: a.date, color: a.color }])[0] || null;
+    if (it.kind === "extra" || it.kind === "block") {   // extra 는 학원 보강, block 은 매주 고정 일정
+      const s = toMin(a.start), e = toMin(a.end); if (s == null || e == null || e <= s) return null;
+      if (it.kind === "extra") return isKey(a.date) ? { id, name: cut(name, 20), date: a.date, start: hm(s), end: hm(e), color: "" } : null;
+      const b = normPlan({ blocks: [{ id, name, kind: a.kind, days: a.days, start: hm(s), end: hm(e), subject: a.subject, note: a.note }] }).blocks[0];
+      return b && b.days.length ? b : null;
+    }
     const c = S.categories.find(x => x.name === cut(a.category, 12)) || S.categories.find(x => x.id === a.category), category = c ? c.id : catOr("");
     const subject = category === "study" ? cut(a.subject, 20) : "";
     if (it.kind === "task") return { id, name, category, subject, memo: cut(a.memo, 100), due: isKey(a.due) ? a.due : key(today()), priority: PRI[a.priority] ? a.priority : "normal",
       est: Number(a.est) > 0 ? Math.round(Number(a.est)) : null, done: false, doneAt: null, spent: 0, pin: false };
+    if (it.kind === "rule") {   // from 날부터 생성 요일이 올 때마다 만들어요 (첫 회차를 미리 만들지 않아요)
+      const day = v => Number.isInteger(v) && v >= 0 && v <= 6; if (!day(a.createDay) || !day(a.dueDay)) return null;
+      const from = isKey(a.from) && a.from <= key(today()) && a.from >= key(addDays(today(), -14)) ? a.from : key(today());
+      return { id, name, category, subject, memo: cut(a.memo, 100), priority: PRI[a.priority] ? a.priority : "normal", est: Number(a.est) > 0 ? Math.round(Number(a.est)) : null,
+        createDay: a.createDay, dueDay: a.dueDay, active: true, lastGen: key(addDays(parseKey(from), -1)), seeded: true };
+    }
     const number = a.type === "number", g = plainObj(a.goal);
     return { id, name, category, subject, type: number ? "number" : "check", unit: number ? cut(a.unit, 10) : "", target: number && Number(a.target) > 0 ? Number(a.target) : 1,
       goal: { mode: ["daily", "weekly", "weekdays"].includes(g.mode) ? g.mode : "daily", n: Math.min(7, Math.max(1, parseInt(g.n) || 3)), days: (Array.isArray(g.days) ? g.days : [1, 2, 3, 4, 5]).map(Number).filter(d => d >= 0 && d <= 6) }, done: {} };
@@ -7271,21 +7289,21 @@ ${base}
     if (DASH || claudeInBusy || !claudeOn() || !fbApi || !S || prefReady !== syncCfg.uid || document.visibilityState !== "visible" || navigator.onLine === false || Date.now() - claudeInAt < 60000) return;
     claudeInBusy = true; claudeInAt = Date.now();
     try {
-      const uidNow = syncCfg.uid, items = (await claudeCall("GET", undefined, "inbox")).items;
+      const uidNow = syncCfg.uid, items = (await claudeCall("GET", undefined, "inbox?kinds=" + Object.keys(CLAUDE_BOX).join(","))).items;
       if (!claudeOn() || syncCfg.uid !== uidNow || !Array.isArray(items) || !items.length) return;
       const seen = lsJSON(CLAUDE_IN_KEY, null), last = seen && seen.uid === uidNow ? seen.last : 0, added = [];
       for (const it of items) {
-        const list = it.kind === "task" ? S.tasks : it.kind === "habit" ? S.habits : null, x = list && it.id > last && claudeMake(it);
-        if (!x || list.some(v => v.id === x.id)) continue;
-        if (x.subject && !S.subjects.includes(x.subject)) S.subjects.push(x.subject);
-        list.push(x); added.push([list === S.tasks ? "tasks" : "habits", x]);
+        const box = Object.hasOwn(CLAUDE_BOX, it.kind) ? CLAUDE_BOX[it.kind] : null, x = box && it.id > last && claudeMake(it), list = x && box.get();
+        if (!x || list.some(v => v.id === x.id) || list.length >= (box.max || Infinity)) continue;
+        if (x.subject && it.kind !== "block" && !S.subjects.includes(x.subject)) S.subjects.push(x.subject);
+        box.set(list.concat(x)); added.push([it.kind, x]);
       }
       if (added.length) {
-        if (!save()) { added.forEach(([k, x]) => { S[k] = S[k].filter(v => v.id !== x.id); }); return; }
+        const undo = () => added.forEach(([k, x]) => { const b = CLAUDE_BOX[k]; b.set(b.get().filter(v => v.id !== x.id)); if (k === "rule") S.tasks = S.tasks.filter(t => t.ruleId !== x.id); });
+        if (!save()) { undo(); return; }
+        if (added.some(([k]) => k === "rule")) generateRecurring();
         render();
-        toast(added.length === 1 ? `Claude가 추가했어요: ${added[0][1].name}` : `Claude가 ${added.length}개를 추가했어요`, () => {
-          added.forEach(([k, x]) => { S[k] = S[k].filter(v => v.id !== x.id); }); save(); render();
-        });
+        toast(added.length === 1 ? `Claude가 추가했어요: ${added[0][1].name}` : `Claude가 ${added.length}개를 추가했어요`, () => { undo(); save(); render(); });
       }
       lsPut(CLAUDE_IN_KEY, { uid: uidNow, last: Math.max(last, ...items.map(x => x.id)) });
       await claudeCall("PUT", JSON.stringify({ done: items.map(x => x.id) }), "inbox");

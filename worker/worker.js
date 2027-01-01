@@ -58,7 +58,7 @@ export default {
     };
     const say = (status, body) => new Response(body ? JSON.stringify(body) : null, { status, headers: { ...cors, "content-type": "application/json" } });
     if (req.headers.get("origin") !== env.ALLOWED_ORIGIN) return say(403, { error: "origin" });
-    const path = new URL(req.url).pathname;
+    const url = new URL(req.url), path = url.pathname;
     if (path !== "/" && path !== "/inbox") return say(404, { error: "path" });
     if (req.method === "OPTIONS") return say(204);
     if (!["GET", "PUT", "DELETE"].includes(req.method)) return say(405, { error: "method" });
@@ -70,7 +70,9 @@ export default {
 
       if (path === "/inbox") {
         if (req.method === "GET") {
-          const r = await env.DB.prepare("SELECT id, kind, data FROM inbox WHERE added_at IS NULL ORDER BY id LIMIT 50").all();
+          // 앱이 아는 종류만 줘요. 예전 버전이 모르는 것을 받아서 버리지 않게요
+          const kinds = (url.searchParams.get("kinds") || "task,habit").split(",").slice(0, 10);
+          const r = await env.DB.prepare("SELECT id, kind, data FROM inbox WHERE added_at IS NULL AND kind IN (SELECT value FROM json_each(?1)) ORDER BY id LIMIT 50").bind(JSON.stringify(kinds)).all();
           return say(200, { ok: true, items: r.results.map(x => ({ id: x.id, kind: x.kind, data: JSON.parse(x.data) })) });
         }
         if (req.method !== "PUT") return say(405, { error: "method" });
