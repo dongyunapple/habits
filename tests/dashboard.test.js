@@ -254,7 +254,7 @@ const tests = {
   },
   async "Claude: 켜면 할 일·일정·습관만 보내고, 바뀌면 다시 보내고, 끄면 지워요"() {
     const { page, calls, errors, ctx, settings } = await openClaude();
-    await page.evaluate(() => save());
+    await page.evaluate(() => save()); await page.waitForTimeout(3500);
     await settings(); await page.click("#claude-on");
     await page.waitForSelector("text=Claude가 볼 수 있어요", { timeout: 10000 });
     assert.deepStrictEqual(calls.map(c => c.m), ["GET", "PUT"]);
@@ -268,13 +268,24 @@ const tests = {
     for (const s of ["SECRETKEY", "비밀일기", "운동메모", "4321", "a@example.com", "u1"]) assert.ok(!calls[1].body.includes(s), s);
     await page.waitForTimeout(5000); assert.strictEqual(calls.length, 2, "바뀐 게 없으면 더 보내지 않아요");
     await page.evaluate(() => restoreBackup(JSON.stringify({ ...backupObject(), tasks: [{ id: "n1", name: "새 숙제", category: "life", due: "2030-01-02" }] })));
-    await page.waitForTimeout(6000);
+    await page.waitForTimeout(13000);
     assert.strictEqual(JSON.parse(calls.at(-1).body).data.tasks[0].name, "새 숙제");
     assert.strictEqual(await page.evaluate(() => JSON.parse(window.__docs["users/u1/app/prefs"].json)["habit-tracker-claude"]), "u1", "다른 기기도 켜져요");
     const n = calls.length; await page.click("#claude-on"); await page.waitForTimeout(500);
     assert.strictEqual(calls[n].m, "DELETE"); assert.strictEqual(await page.isChecked("#claude-on"), false);
     await page.evaluate(() => save()); await page.waitForTimeout(6000);
     assert.strictEqual(calls.length, n + 1); assert.deepStrictEqual(errors, []); await ctx.close();
+  },
+  async "Claude: 계정 동기화가 계속 밀려 있어도 켜자마자 보내요"() {
+    // 끝낸 표시를 한 뒤 지운 할 일이 남으면 동기화가 늘 '올릴 것 있음' 상태예요
+    const pend = { "habit-tracker-pending-task-completion": JSON.stringify({ gone: { done: true, doneAt: day(0), token: "x" } }) };
+    const { page, calls, errors, ctx, settings } = await openClaude({ ls: pend });
+    await page.evaluate(() => save()); await page.waitForTimeout(3000);
+    await settings(); await page.click("#claude-on"); await page.waitForTimeout(1500);
+    assert.deepStrictEqual(calls.slice(0, 2).map(c => c.m), ["GET", "PUT"]);
+    await page.waitForTimeout(8000);
+    assert.ok(calls.length <= 3, "너무 자주 보내지 않아요: " + calls.length);
+    assert.deepStrictEqual(errors, []); await ctx.close();
   },
   async "Claude: 다른 계정이면 내용은 보내지 않고 켜지지 않아요"() {
     const { page, calls, errors, ctx, settings } = await openClaude({ status: 403 });

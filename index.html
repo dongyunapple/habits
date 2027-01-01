@@ -1349,7 +1349,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.3.0";
+  const VERSION = "6.3.1";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -7241,15 +7241,17 @@ ${base}
     if (m) m.textContent = claudeText();
     if (c) { c.checked = claudeOn(); c.disabled = false; }
   }
-  async function claudeSend() {   // 계정 동기화가 끝난 기록만, 바뀌었을 때만 보내요
-    if (DASH || claudeBusy || !claudeOn() || !fbApi || !S || syncDirty || syncBusy || prefBusy || prefReady !== syncCfg.uid || !syncCfg.lastRev) return;
+  // 바뀌었을 때만(동기화 번호가 올라가면) 보내요. 아직 못 올린 변경이 있어도 보내고, 올라가면 번호가 바뀌어 다시 보내요.
+  // 오래 안 켠 기기의 옛 기록은 번호가 낮아서 받는 쪽이 저장하지 않아요.
+  async function claudeSend() {
+    if (DASH || claudeBusy || !claudeOn() || !fbApi || !S || prefReady !== syncCfg.uid) return;
     if (Date.now() < claudeWait || navigator.onLine === false) return;
-    const uidNow = syncCfg.uid, rev = syncCfg.lastRev, sent = lsJSON(CLAUDE_SENT_KEY, null);
+    const uidNow = syncCfg.uid, rev = syncCfg.lastRev || 0, sent = lsJSON(CLAUDE_SENT_KEY, null);
     if (sent && sent.uid === uidNow && sent.rev === rev && sent.v === VERSION) return;
     claudeBusy = true;
     try {
       await claudeCall("PUT", JSON.stringify({ rev, data: claudeData() }));
-      lsPut(CLAUDE_SENT_KEY, { uid: uidNow, rev, v: VERSION, at: Date.now() }); claudeErr = "";
+      lsPut(CLAUDE_SENT_KEY, { uid: uidNow, rev, v: VERSION, at: Date.now() }); claudeErr = ""; claudeWait = Date.now() + 10000;
     } catch (e) { claudeErr = claudeWhy(e); claudeWait = Date.now() + (e.status && e.status < 500 ? 600000 : 30000); }
     finally { claudeBusy = false; claudeShow(); }
   }
@@ -7263,7 +7265,7 @@ ${base}
       const uidNow = syncCfg.uid;
       await claudeCall(on ? "GET" : "DELETE");   // 켤 때는 내용 없이 계정만 먼저 확인해요
       localStorage.removeItem(CLAUDE_SENT_KEY); claudeWait = 0;
-      if (on) localStorage.setItem(CLAUDE_KEY, uidNow); else localStorage.removeItem(CLAUDE_KEY);
+      if (on) { localStorage.setItem(CLAUDE_KEY, uidNow); prefReady = uidNow; } else localStorage.removeItem(CLAUDE_KEY);
       prefSync();
     } catch (e) { claudeErr = (on ? "" : "아직 끄지 못했어요. ") + claudeWhy(e); }
     finally { claudeBusy = false; claudeShow(); }
