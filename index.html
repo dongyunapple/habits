@@ -1263,7 +1263,7 @@
   .panel-title { display:flow-root; } .cm-btn { margin-top:-8px; margin-bottom:-6px; } .wk { clear:both; }
   /* ===== v6.8.0: 팔굽혀펴기 하루 1개 더 ===== */
   .pu-sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; } .pu-sets i { flex:1 1 34px; max-width:72px; min-height:30px; display:grid; place-items:center; border-radius:10px; background:var(--track); color:var(--ink2); font-style:normal; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; transition:background-color .3s var(--ease); } .pu-sets i.on { background:var(--green); color:#fff; }
-  .pu-wk { margin-top:18px; padding-top:12px; border-top:.5px solid var(--line); } .pu-wh { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--ink2); margin-bottom:8px; } .pu-wh span { flex:1; min-width:0; word-break:keep-all; } .pu-wh b { color:var(--ink); font-variant-numeric:tabular-nums; } .pu-wh .ghost { width:44px; height:44px; padding:0 !important; font-size:20px !important; flex:none; }
+  .pu-wk { margin-top:18px; padding-top:12px; border-top:.5px solid var(--line); } .pu-wh { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--ink2); margin-bottom:8px; } .pu-wh span { flex:1; min-width:0; word-break:keep-all; } .pu-wh b { color:var(--ink); font-variant-numeric:tabular-nums; } .pu-wh .ghost { width:44px; height:44px; padding:0 !important; flex:none; display:grid; place-items:center; } .pu-wh svg { display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .pu-wh .ghost:disabled { opacity:.5; }
   .pu-bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:8px; } .pu-bars button { min-width:0; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:center; cursor:pointer; } .pu-bars button:disabled { opacity:1; cursor:default; }
   .pu-bars span { display:flex; align-items:flex-end; height:76px; border-radius:10px; background:var(--track); overflow:hidden; } .pu-bars i { width:100%; border-radius:10px; background:var(--green); } .pu-bars i.part { background:var(--orange); } .pu-bars i.plan { background:var(--blue); opacity:.22; }
   .pu-bars b { display:block; font-size:14px; font-weight:600; margin-top:5px; line-height:1.3; font-variant-numeric:tabular-nums; } .pu-bars small { display:block; font-size:11px; color:var(--muted); white-space:nowrap; } .pu-bars .off b { color:var(--muted); font-weight:500; } .pu-bars .today small { color:var(--blue); font-weight:700; }
@@ -1417,7 +1417,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.8.0";
+  const VERSION = "6.8.1";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -6659,6 +6659,7 @@ ${base}
       <div class="mv-row">${ring}<div class="mv-b">${body}</div></div>${dots}${act ? `<div class="btns mv-act">${act}</div>` : ""}${o.before ? "" : puWeek(o, st)}</div>`;
   }
   let puPage = 0;
+  const PU_ARR = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15.5 5 8.5 12l7 7" : "M8.5 5 15.5 12l-7 7"}"/></svg>`;   // 글자 화살표는 폰 글꼴에 따라 작고 아래로 처져서 그려요
   function puWeek(o, st) {   // 7일씩 보기. 앞으로 올 날은 흐리게 미리 보여 줘요
     const { g, tk, t } = o, end = o.over ? g.end : tk, home = key(addDays(parseKey(end), -4)), anchor = home > g.start ? home : g.start;
     let first = key(addDays(parseKey(anchor), puPage * 7)); if (first < g.start) first = g.start;
@@ -6666,7 +6667,7 @@ ${base}
     const top = Math.max(t, 1, ...ks.map(k => { const l = S.plus.log[k]; return l && !l.rest ? Math.max(l.n, l.g) : plan(k); }));
     const col = k => { const l = S.plus.log[k], d = parseKey(k), n = l && !l.rest ? l.n : 0, f = plan(k), off = k > tk || k > g.end;
       return `<button type="button" class="${k === tk ? "today" : ""}${off ? " off" : ""}" data-act="mv-pday" data-k="${k}"${off ? " disabled" : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${off ? (f ? `${f}개 예정` : "") : l ? (l.rest ? "쉼" : `${l.g}개 중 ${n}개`) : "기록 없음"}"><span><i class="${puOk(l) ? "ok" : n ? "part" : f ? "plan" : ""}" style="height:${Math.round((n || f) / top * 100)}%"></i></span><b>${n || f || (l && l.rest ? "쉼" : k > g.end ? "" : "·")}</b><small>${k === tk ? "오늘" : `${d.getMonth() + 1}.${d.getDate()}`}</small></button>`; };
-    return `<div class="pu-wk"><div class="pu-wh"><span>다 한 날 <b>${st.days}일</b> · 모두 <b>${st.sum}개</b>${st.rest ? ` · 쉰 날 ${st.rest}일` : ""}</span><button class="ghost small" data-act="mv-ppage" data-d="-1" aria-label="이전 7일"${first <= g.start ? " disabled" : ""}>‹</button><button class="ghost small" data-act="mv-ppage" data-d="1" aria-label="다음 7일"${puPage >= 0 ? " disabled" : ""}>›</button></div><div class="pu-bars">${ks.map(col).join("")}</div><div class="subnote">날짜를 누르면 지난 기록을 고칠 수 있어요.</div></div>`;
+    return `<div class="pu-wk"><div class="pu-wh"><span>다 한 날 <b>${st.days}일</b> · 모두 <b>${st.sum}개</b>${st.rest ? ` · 쉰 날 ${st.rest}일` : ""}</span><button class="ghost small" data-act="mv-ppage" data-d="-1" aria-label="이전 7일"${first <= g.start ? " disabled" : ""}>${PU_ARR(-1)}</button><button class="ghost small" data-act="mv-ppage" data-d="1" aria-label="다음 7일"${puPage >= 0 ? " disabled" : ""}>${PU_ARR(1)}</button></div><div class="pu-bars">${ks.map(col).join("")}</div><div class="subnote">날짜를 누르면 지난 기록을 고칠 수 있어요.</div></div>`;
   }
   function puMini() {   // 홈의 매일 운동 타일 아래 한 줄
     const o = puNow(); if (!o || o.before || o.over) return "";

@@ -64,6 +64,10 @@ const tests = {
     assert.deepStrictEqual(o.saved().plus.log[day(-2)], { n: 2, g: 1 }); assert.strictEqual(o.run("puTarget(key(today()))"), 8);
     assert.ok([...o.d.querySelectorAll(".pu-bars button")].filter(b => b.dataset.k > day(0)).every(b => b.disabled)); o.close();
   },
+  async "화살표로 지난 7일을 넘겨 보고, 더 없으면 꺼져요"() {
+    const o = await open(plus({})); o.go(); const b = d => o.$(`.pu-wh [data-d="${d}"]`), first = () => o.$(".pu-bars button").dataset.k;
+    assert.ok(b(-1).querySelector("svg path") && b(1).querySelector("svg path")); assert.ok(!b(-1).disabled && b(1).disabled); const k = first(); b(-1).click(); assert.ok(first() < k && !b(1).disabled && b(-1).disabled); b(1).click(); assert.strictEqual(first(), k); o.close();
+  },
   async "설정에서 오늘 개수, 늘리는 수, 최대를 바꿔요"() {
     const o = await open(plus({}, { [day(-1)]: { n: 7, g: 7 }, [day(0)]: { n: 2, g: 8 } })); o.go(); o.click('.pu-card [data-act="mv-pset"]'); assert.strictEqual(o.$("#pg-c").value, "8");
     o.set("pg-c", "0"); o.click('[data-act="mv-psave"]'); assert.ok(o.$("#err").textContent); o.set("pg-c", "20"); o.set("pg-x", "10"); o.click('[data-act="mv-psave"]'); assert.ok(o.$("#err").textContent.includes("최대"));
