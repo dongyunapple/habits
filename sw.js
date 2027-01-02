@@ -17,3 +17,8 @@ self.addEventListener("fetch", e => {
     net.then(res => { clearTimeout(timer); done(res); }, () => { clearTimeout(timer); saved().then(r => done(r || Response.error())); });
   }));
 });
+// 알림을 누르면 열려 있는 앱으로 가고, 없으면 새로 열어요
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => list.length ? list[0].focus() : self.clients.openWindow("./")));
+});
