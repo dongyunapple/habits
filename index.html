@@ -1261,6 +1261,18 @@
   @media (max-width:743px) { .plan-layout > .plan-timeline { order:-1; } }
   @media (min-width:744px) { .hero { padding-top:16px; } .icon-btn { top:14px; } }
   .panel-title { display:flow-root; } .cm-btn { margin-top:-8px; margin-bottom:-6px; } .wk { clear:both; }
+  /* ===== v6.8.0: 팔굽혀펴기 하루 1개 더 ===== */
+  .pu-sets { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; } .pu-sets i { flex:1 1 34px; max-width:72px; min-height:30px; display:grid; place-items:center; border-radius:10px; background:var(--track); color:var(--ink2); font-style:normal; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; transition:background-color .3s var(--ease); } .pu-sets i.on { background:var(--green); color:#fff; }
+  .pu-wk { margin-top:18px; padding-top:12px; border-top:.5px solid var(--line); } .pu-wh { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--ink2); margin-bottom:8px; } .pu-wh span { flex:1; min-width:0; word-break:keep-all; } .pu-wh b { color:var(--ink); font-variant-numeric:tabular-nums; } .pu-wh .ghost { width:44px; height:44px; padding:0 !important; font-size:20px !important; flex:none; }
+  .pu-bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:8px; } .pu-bars button { min-width:0; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:center; cursor:pointer; } .pu-bars button:disabled { opacity:1; cursor:default; }
+  .pu-bars span { display:flex; align-items:flex-end; height:76px; border-radius:10px; background:var(--track); overflow:hidden; } .pu-bars i { width:100%; border-radius:10px; background:var(--green); } .pu-bars i.part { background:var(--orange); } .pu-bars i.plan { background:var(--blue); opacity:.22; }
+  .pu-bars b { display:block; font-size:14px; font-weight:600; margin-top:5px; line-height:1.3; font-variant-numeric:tabular-nums; } .pu-bars small { display:block; font-size:11px; color:var(--muted); white-space:nowrap; } .pu-bars .off b { color:var(--muted); font-weight:500; } .pu-bars .today small { color:var(--blue); font-weight:700; }
+  .pu-mini { display:flex; align-items:center; gap:10px; margin-top:14px; padding-top:10px; border-top:.5px solid var(--line); } .pu-go { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:48px; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .pu-go .mx-th { width:52px; } .pu-go .mo-s { height:38px; } .pu-go .mo-g { display:none; }
+  .pu-go strong { display:block; font-size:16px; font-weight:600; } .pu-go small { display:block; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .pu-mini .primary { flex:none; min-height:44px; white-space:nowrap; } .pu-ck { width:30px; height:30px; border-radius:50%; background:var(--green); display:grid; place-items:center; flex:none; } .pu-ck .ico { width:17px; height:17px; margin:0; stroke:#fff; stroke-width:3; }
+  .pu-step { display:flex; align-items:center; justify-content:center; gap:14px; margin:18px 0 6px; } .pu-step .ghost { width:56px; height:56px; padding:0 !important; border-radius:50%; font-size:26px; } .pu-step input { width:120px; margin:0; text-align:center; font-size:34px; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .pu-f input, .pu-f select { background:var(--track); }   /* 창 바탕과 입력칸 색이 같아서 구분되게 */
+  .pu-card .mv-act .ghost { padding-left:10px; padding-right:10px; }
+  @media (prefers-reduced-motion:reduce) { .pu-sets i { transition:none; } }
   /* ===== v6.7.0: 메뉴 보이기·숨기기 스위치 ===== */
   .mn { background:var(--card); border-radius:var(--r-lg); overflow:hidden; box-shadow:var(--sh-1); margin:14px 0 10px; }
   .mn label { display:flex; align-items:center; gap:14px; min-height:66px; padding:10px 16px; margin:0; font-size:17px; font-weight:600; line-height:1.3; color:var(--ink); cursor:pointer; position:relative; }
@@ -1405,7 +1417,7 @@
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.7.0";
+  const VERSION = "6.8.0";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -1546,7 +1558,7 @@
       workouts: Array.isArray(d.workouts) ? d.workouts : [], homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises,
       settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) },
       notes: d.notes && typeof d.notes === "object" ? d.notes : {},
-      timer: d.timer, focusLog: d.focusLog, move: d.move, moves: d.moves, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
+      timer: d.timer, focusLog: d.focusLog, move: d.move, moves: d.moves, plus: d.plus, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
     };
     normalizeState();
     savedState = JSON.parse(JSON.stringify(S));
@@ -2649,7 +2661,7 @@
   // ----- 프롬프트 -----
   // 숨긴 메뉴에서만 쓰는 작업은 AI에게 알려 주지 않고, 그래도 오면 실행하지 않아요
   const MENU_ACTS = { study: ["set_subject_hidden", "add_subject", "delete_subject", "set_task_subject", "add_homework", "class_status", "add_rule", "delete_rule", "update_rule", "add_extra_class", "delete_extra_class", "add_break", "delete_break"],
-    workout: ["add_workout", "update_workout", "delete_workout", "log_move", "set_challenge", "add_home_workout", "start_routine"] };
+    workout: ["add_workout", "update_workout", "delete_workout", "log_move", "set_challenge", "add_home_workout", "start_routine", "log_pushups", "set_pushups"] };
   const MENU_NAME = { study: "공부·학원", workout: "운동" };
   const actMenu = a => ["study", "workout"].find(m => hid(m) && (MENU_ACTS[m].includes(a.type) || (a.type === "open" && a.where === (m === "study" ? "classes" : "exercise")) || (a.type === "tile_visibility" && TILE_MENU[a.id] === m)));
   function menuActs(text) {
@@ -3459,7 +3471,7 @@ ${base}
     return {
       app: "habit-tracker", version: VERSION, savedAt: new Date().toISOString(),
       habits: S.habits, categories: S.categories, subjects: S.subjects, tasks: S.tasks,
-      rules: S.rules, workouts: S.workouts, homeWorkouts: S.homeWorkouts, homeExercises: S.homeExercises, settings: S.settings, focusLog: S.focusLog, notes: S.notes, move: S.move, moves: S.moves, classDays: S.classDays, extraClasses: S.extraClasses, breaks: S.breaks, schema: (typeof SCHEMA !== "undefined" ? SCHEMA : 2),
+      rules: S.rules, workouts: S.workouts, homeWorkouts: S.homeWorkouts, homeExercises: S.homeExercises, settings: S.settings, focusLog: S.focusLog, notes: S.notes, move: S.move, moves: S.moves, plus: S.plus, classDays: S.classDays, extraClasses: S.extraClasses, breaks: S.breaks, schema: (typeof SCHEMA !== "undefined" ? SCHEMA : 2),
       ddays: Array.isArray(ddays) ? ddays : []
     };
   }
@@ -3492,7 +3504,7 @@ ${base}
 
   // ===== v4.1.0: 기기 간 동기화 (GitHub 비밀 Gist) =====
   // 데이터 전체를 Gist 파일 하나에 기록해요. 토큰은 각 기기의 localStorage에만 저장돼요.
-  const LIFE_KEYS = ["move", "classDays", "extraClasses", "breaks", "moves"];   // moves: 집에서 하는 "내 운동" 고른 것
+  const LIFE_KEYS = ["move", "classDays", "extraClasses", "breaks", "moves", "plus"];   // moves: 집에서 하는 "내 운동" 고른 것, plus: 팔굽혀펴기 하루 1개 더
   const SYNC_KEY = "habit-tracker-sync", SYNC_FILE = "habit-tracker.json";
   var syncCfg = null;
   var syncDirty = false, syncBusy = false, syncTimer = null, syncLastPull = 0, syncGeneration = 0;
@@ -6293,7 +6305,7 @@ ${base}
       .map(x => ({ id: String(x.id || "").replace(/[^\w-]/g, "") || uid(), name: cut(x.name, 20) || "보강", date: x.date, start: hm(toMin(x.start)), end: hm(toMin(x.end)), color: PLAN_PALETTE[x.color] ? x.color : "" }));
     S.breaks = (Array.isArray(S.breaks) ? S.breaks : []).filter(x => x && isKey(x.start) && isKey(x.end) && x.end >= x.start).slice(-20)
       .map(x => ({ id: String(x.id || "").replace(/[^\w-]/g, "") || uid(), name: cut(x.name, 20) || "쉬는 기간", start: x.start, end: x.end, all: !!x.all }));
-    S.moves = normMoves(S.moves);
+    S.moves = normMoves(S.moves); S.plus = normPlus(S.plus);
     const m = plainObj(S.move), g = m.goal && isKey(m.goal.start) && isKey(m.goal.end) && m.goal.end >= m.goal.start ? m.goal : null;
     S.move = {
       goal: g ? { name: cut(g.name, 30) || "매일 나가기", start: g.start, end: g.end, min: Math.min(60, Math.max(5, parseInt(g.min) || 10)), time: toMin(g.time) == null ? "18:00" : hm(toMin(g.time)), cue: cut(g.cue, 60), homeOk: g.homeOk !== false } : null,
@@ -6520,7 +6532,10 @@ ${base}
     const hit = MV_STEPS.includes(o.streak); buzz(hit ? 60 : 20);
     toast(hit ? `${o.streak}일 연속 달성! 정말 대단해요` : o.streak > 1 ? `${o.streak}일째 이어가는 중이에요` : "오늘 몫을 채웠어요");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = (document.querySelector(".mv-ring") || document.body).getBoundingClientRect(), n = hit ? 40 : 16, box = document.createElement("div"); box.className = "mv-pop"; document.body.append(box);
+    mvBurst((document.querySelector(".mv-ring") || document.body).getBoundingClientRect(), hit);
+  }
+  function mvBurst(r, hit) {
+    if (!r) return; const n = hit ? 40 : 16, box = document.createElement("div"); box.className = "mv-pop"; document.body.append(box);
     for (let i = 0; i < n; i++) { const e = document.createElement("i"), a = Math.random() * 6.28, q = 60 + Math.random() * (hit ? 200 : 90); e.style.cssText = `left:${r.left + r.width / 2}px;top:${Math.min(innerHeight * .7, r.top + r.height / 2)}px;background:${["#34c759", "#007aff", "#ff9500", "#ff2d55", "#af52de"][i % 5]}`; box.append(e);
       e.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * q}px,${Math.sin(a) * q - 30}px) scale(.9)`, opacity: 1, offset: .55 }, { transform: `translate(${Math.cos(a) * q}px,${Math.sin(a) * q + 90}px) scale(.4)`, opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }); }
     setTimeout(() => box.remove(), 1200);
@@ -6531,7 +6546,7 @@ ${base}
   }
   function moveCard(full) {
     const o = moveStats();
-    if (!o) return `<div class="panel mv-card"><div class="panel-title">${ICON.flame}매일 운동 챌린지</div><div class="mv-in">하루 10분만 나가도 성공이에요. ${hid("study") ? "빈 시간을 보고" : "학원 시간에 맞춰"} 나갈 때를 알려 줘요.</div><button class="primary wide" data-act="mv-setup">챌린지 시작하기</button></div>`;
+    if (!o) return `<div class="panel mv-card"><div class="panel-title">${ICON.flame}매일 운동 챌린지</div><div class="mv-in">하루 10분만 나가도 성공이에요. ${hid("study") ? "빈 시간을 보고" : "학원 시간에 맞춰"} 나갈 때를 알려 줘요.</div><button class="primary wide" data-act="mv-setup">챌린지 시작하기</button>${full ? "" : puMini()}</div>`;
     const ses = moveSession(), g = o.g, ok = o.today;
     let body;
     if (o.before && !ok) body = `<div class="mv-t">${o.before === 1 ? "내일" : o.before + "일 뒤"} 시작해요</div><div class="mv-s">오늘은 준비만 해요. 운동화를 현관 앞에 꺼내 두면 첫날이 쉬워져요.</div>`;
@@ -6544,7 +6559,7 @@ ${base}
       : ok ? (ok.auto ? "" : `<button class="ghost small" data-act="mv-undo">기록 취소</button>`)
       : `<button class="primary" data-act="mv-go">지금 나가기</button><button class="ghost small" data-act="mv-done">이미 다녀왔어요</button>${g.homeOk ? `<button class="ghost small" data-act="mv-rt" data-id="my">집에서 ${rtMin(routine("my"))}분</button>` : ""}${nowMin() < 180 && key(addDays(today(), -1)) >= g.start && !moveOn(key(addDays(today(), -1))) ? `<button class="ghost small" data-act="mv-yday">어제 한 걸로 기록</button>` : ""}`;
     return `<div class="panel mv-card"><div class="panel-title">${ICON.flame}매일 운동 <small>${o.before || !o.days ? `${o.total}일 챌린지` : `${o.days}일 중 ${o.done}일`}</small>${full ? `<button class="ghost small cm-btn" data-act="mv-setup" aria-label="챌린지 설정">${ICON.gear}</button>` : ""}</div>
-      <div class="mv-row">${mvRing(o)}<div class="mv-b">${body}</div></div>${act ? `<div class="btns mv-act">${act}</div>` : ""}</div>`;
+      <div class="mv-row">${mvRing(o)}<div class="mv-b">${body}</div></div>${act ? `<div class="btns mv-act">${act}</div>` : ""}${full ? "" : puMini()}</div>`;
   }
   let mvMonth = 0;
   function renderMove() {
@@ -6565,7 +6580,7 @@ ${base}
     }
     const rt = homePanel();
     const cal2 = o && !o.over ? `<div class="panel"><div class="panel-title">${ICON.calendar}알림 받기</div><div class="subnote" style="margin-bottom:10px">브라우저 앱은 닫혀 있으면 알림을 보낼 수 없어요. 폰 캘린더에 넣으면 매일 ${o.g.time}에 일정이 떠요. 추가한 뒤 캘린더에서 알림이 켜져 있는지 확인해 주세요.</div><button class="ghost wide" data-act="mv-gcal">구글 캘린더에 추가</button></div>` : "";
-    return moveCard(true) + rt + cal + year + cal2;
+    return (o || !puGoal() ? moveCard(true) + puCard() : puCard() + moveCard(true)) + rt + cal + year + cal2;
   }
   function openMoveSetup() {
     const last = Math.max(0, ...academyBlocks().map(b => toMin(b.end)));   // 학원이 끝난 뒤를 기본 시간으로
@@ -6589,6 +6604,151 @@ ${base}
       <div class="btns">${S.move.log[k] ? '<button class="danger small" data-act="mv-clr">기록 지우기</button>' : ""}<span class="spacer"></span><button class="ghost" data-act="close">닫기</button></div>`;
     openModal();
   }
+  // ===== v6.8.0: 팔굽혀펴기 하루 1개 더 =====
+  // 나가기 챌린지는 시간을, 이건 개수를 세요. 다 한 날 다음에만 늘어서 빠지거나 쉰 날 몫이 쌓이지 않아요.
+  // goal: k 날짜부터 n개로 시작해 step씩 늘려요 (k·n은 오늘 개수를 바꾸면 다시 정해져요). log: {날짜: {n 한 개수, g 그날 목표} 또는 {rest}}
+  const PU_NAME = "팔굽혀펴기 하루 1개 더", PU_SETS = [5, 10, 15, 20, 30], PU_STEPS = [1, 2, 3, 5], PU_TOP = 1000, PU_HIT = [10, 20, 30, 50, 75, 100, 150, 200, 250, 300, 365];
+  const puInt = (v, lo, hi, d) => { const n = Math.round(Number(v)); return v === "" || v == null || !Number.isFinite(n) ? d : Math.min(hi, Math.max(lo, n)); };
+  const puOk = l => !!l && !l.rest && l.n >= l.g, puGap = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 864e5);
+  function normPlus(v) {   // 시작한 적이 없으면 null (동기화할 것도 없어요)
+    const o = plainObj(v), g = plainObj(o.goal), on = isKey(g.start) && isKey(g.end) && g.end >= g.start;
+    const log = Object.fromEntries(Object.entries(plainObj(o.log)).filter(([k, x]) => isKey(k) && x && (x.rest === true || Number(x.n) > 0))
+      .map(([k, x]) => [k, x.rest === true ? { rest: true } : { n: puInt(x.n, 1, 9999, 1), g: puInt(x.g, 1, PU_TOP, 1) }]));
+    const goal = on ? { id: String(g.id || "").replace(/[^\w-]/g, "") || uid(), name: cut(g.name, 30) || PU_NAME, start: g.start, end: g.end, k: isKey(g.k) ? g.k : g.start, n: puInt(g.n, 1, PU_TOP, 1),
+      step: PU_STEPS.includes(+g.step) ? +g.step : 1, cap: puInt(g.cap, 0, PU_TOP, 0), set: PU_SETS.includes(+g.set) ? +g.set : 10, jump: g.jump === true, easy: g.easy === true } : null;
+    return goal || Object.keys(log).length ? { goal, log } : null;
+  }
+  const puGoal = () => S.plus && S.plus.goal;
+  function puTarget(k) {   // 그날 할 개수: 마지막으로 다 한 날보다 step 많게
+    const g = puGoal(), log = S.plus.log, l = log[k]; if (l && !l.rest) return l.g;
+    const last = Object.keys(log).filter(d => d >= g.k && d < k && puOk(log[d])).sort().pop();
+    const add = last ? (g.jump ? puGap(last, k) : 1) : g.jump ? Math.max(0, puGap(g.k, k)) : 0;
+    return Math.min(g.cap || PU_TOP, (last ? log[last].g : g.n) + g.step * add);
+  }
+  const puAt = (n, step, cap, from, to) => Math.min(cap || PU_TOP, n + step * Math.max(0, puGap(from, to)));   // 하루도 안 빠졌을 때의 개수
+  function puStats() {
+    const g = puGoal(), o = { days: 0, rest: 0, sum: 0 };
+    for (const [k, l] of Object.entries(S.plus.log)) if (k >= g.start && k <= g.end) { if (l.rest) o.rest++; else { o.sum += l.n; if (puOk(l)) o.days++; } }
+    return o;
+  }
+  const puSplit = (t, size) => { const c = Math.ceil(t / size), b = Math.floor(t / c), x = t % c; return Array.from({ length: c }, (_, i) => b + (i < x ? 1 : 0)); };
+  function puNow() {   // 오늘 상태 한 번에
+    const g = puGoal(); if (!g) return null;
+    const tk = key(today()), l = S.plus.log[tk], t = puTarget(tk), n = l && !l.rest ? l.n : 0, sets = puSplit(t, g.set); let end = 0, next = 0;
+    for (const s of sets) { end += s; if (end > n) { next = end - n; break; } }
+    return { g, tk, t, n, sets, next, ok: puOk(l), rest: !!(l && l.rest), before: Math.max(0, dayDiff(g.start)), over: tk > g.end, last: tk === g.end };
+  }
+  const puDid = (n, all) => `${n}개 ${all ? "다 했어요" : "했어요"}`;
+  function puCard() {
+    const o = puNow();
+    if (!o) return `<div class="panel mv-card pu-card"><div class="panel-title">${ICON.flame}${PU_NAME}</div><div class="mv-in">오늘 1개, 내일 2개처럼 매일 하나씩 늘려요. 쉰 날이 있어도 하던 개수부터 이어가요.</div><button class="primary wide" data-act="mv-pset">시작하기</button></div>`;
+    const { g, t, n, sets, next } = o, st = puStats(), yk = key(addDays(today(), -1)), tom = o.last || o.over ? 0 : puTarget(key(addDays(today(), 1))), C = 2 * Math.PI * 42, p = o.before || o.over || o.rest ? 0 : Math.min(1, n / t);
+    const ring = `<div class="mv-ring pu-ring${o.ok ? " ok" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="p"${p ? "" : ' style="opacity:0"'} cx="50" cy="50" r="42" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><b>${o.before ? "D-" + o.before : o.over ? st.days : o.rest ? "쉼" : n}</b><small>${o.before ? "시작" : o.over ? "일 했어요" : o.rest ? "오늘" : `/ ${t}개`}</small></div>`;
+    const miss = yk >= g.start && !S.plus.log[yk] && !g.jump && st.days > 0;
+    const body = o.before ? `<div class="mv-t">${o.before === 1 ? "내일" : o.before + "일 뒤"} ${puTarget(g.start)}개부터 시작해요</div>`
+      : o.over ? `<div class="mv-t">목표를 마쳤어요</div><div class="mv-s">모두 ${st.sum}개 했어요.</div>`
+      : o.rest ? `<div class="mv-t">오늘은 쉬는 날</div><div class="mv-s">몸이 먼저예요.${tom ? ` 내일은 ${tom}개${g.jump ? "예요" : "부터 이어가요"}.` : ""}</div>`
+      : o.ok ? `<div class="mv-t">오늘 ${n}개 완료</div><div class="mv-s">${tom ? `내일은 ${tom}개예요.` : "마지막 날까지 해냈어요."}</div>`
+      : `<div class="mv-t">${n ? `${t - n}개 남았어요` : `오늘은 ${t}개`}</div><div class="mv-s">${miss && !n ? "어제 못 했어도 괜찮아요. 밀린 건 안 해도 돼요." : sets.length > 1 ? `한 번에 안 해도 돼요. ${sets[0]}개씩 ${sets.length}번으로 나눴어요.` : st.days ? (g.cap && t >= g.cap ? "정해 둔 최대 개수예요." : `지난번보다 ${g.step}개 더예요.`) : "천천히 바른 자세로 해요."}</div>`;
+    let sum = 0; const dots = sets.length > 1 && sets.length <= 12 && !o.before && !o.over && !o.rest ? `<div class="pu-sets" aria-label="${sets.length}번 중 ${sets.filter(s => (sum += s) <= n).length}번 했어요">${(sum = 0, sets.map(s => { sum += s; return `<i class="${sum <= n ? "on" : ""}">${s}</i>`; }).join(""))}</div>` : "";
+    const act = o.over ? `<button class="primary small" data-act="mv-pset">새로 시작하기</button>` : o.before ? ""
+      : o.rest ? `<button class="ghost small" data-act="mv-punrest">그래도 할래요</button>`
+      : o.ok ? `<button class="ghost small" data-act="mv-pday" data-k="${o.tk}">기록 고치기</button><button class="ghost small" data-act="mv-phow">하는 법</button>`
+      : `<button class="primary" data-act="mv-padd" data-n="${next}">${puDid(next, next === t)}</button>${next < t - n ? `<button class="ghost small" data-act="mv-padd" data-n="${t - n}">${n ? "남은 " : ""}${puDid(t - n, true)}</button>` : ""}${n ? `<button class="ghost small" data-act="mv-pday" data-k="${o.tk}">직접 적기</button>` : `<button class="ghost small" data-act="mv-prest">오늘은 쉬기</button>`}<button class="ghost small" data-act="mv-phow">하는 법</button>`;
+    return `<div class="panel mv-card pu-card"><div class="panel-title">${ICON.flame}${esc(g.name)}<button class="ghost small cm-btn" data-act="mv-pset" aria-label="팔굽혀펴기 목표 바꾸기">${ICON.gear}</button></div>
+      <div class="mv-row">${ring}<div class="mv-b">${body}</div></div>${dots}${act ? `<div class="btns mv-act">${act}</div>` : ""}${o.before ? "" : puWeek(o, st)}</div>`;
+  }
+  let puPage = 0;
+  function puWeek(o, st) {   // 7일씩 보기. 앞으로 올 날은 흐리게 미리 보여 줘요
+    const { g, tk, t } = o, end = o.over ? g.end : tk, home = key(addDays(parseKey(end), -4)), anchor = home > g.start ? home : g.start;
+    let first = key(addDays(parseKey(anchor), puPage * 7)); if (first < g.start) first = g.start;
+    const ks = Array.from({ length: 7 }, (_, i) => key(addDays(parseKey(first), i))), plan = k => k > tk && k <= g.end ? puAt(o.rest ? puTarget(key(addDays(today(), 1))) : t, g.step, g.cap, o.rest ? key(addDays(today(), 1)) : tk, k) : 0;
+    const top = Math.max(t, 1, ...ks.map(k => { const l = S.plus.log[k]; return l && !l.rest ? Math.max(l.n, l.g) : plan(k); }));
+    const col = k => { const l = S.plus.log[k], d = parseKey(k), n = l && !l.rest ? l.n : 0, f = plan(k), off = k > tk || k > g.end;
+      return `<button type="button" class="${k === tk ? "today" : ""}${off ? " off" : ""}" data-act="mv-pday" data-k="${k}"${off ? " disabled" : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${off ? (f ? `${f}개 예정` : "") : l ? (l.rest ? "쉼" : `${l.g}개 중 ${n}개`) : "기록 없음"}"><span><i class="${puOk(l) ? "ok" : n ? "part" : f ? "plan" : ""}" style="height:${Math.round((n || f) / top * 100)}%"></i></span><b>${n || f || (l && l.rest ? "쉼" : k > g.end ? "" : "·")}</b><small>${k === tk ? "오늘" : `${d.getMonth() + 1}.${d.getDate()}`}</small></button>`; };
+    return `<div class="pu-wk"><div class="pu-wh"><span>다 한 날 <b>${st.days}일</b> · 모두 <b>${st.sum}개</b>${st.rest ? ` · 쉰 날 ${st.rest}일` : ""}</span><button class="ghost small" data-act="mv-ppage" data-d="-1" aria-label="이전 7일"${first <= g.start ? " disabled" : ""}>‹</button><button class="ghost small" data-act="mv-ppage" data-d="1" aria-label="다음 7일"${puPage >= 0 ? " disabled" : ""}>›</button></div><div class="pu-bars">${ks.map(col).join("")}</div><div class="subnote">날짜를 누르면 지난 기록을 고칠 수 있어요.</div></div>`;
+  }
+  function puMini() {   // 홈의 매일 운동 타일 아래 한 줄
+    const o = puNow(); if (!o || o.before || o.over) return "";
+    const sub = o.rest ? "오늘은 쉬는 날" : o.ok ? `오늘 ${o.n}개 완료` : o.n ? `오늘 ${o.t}개 중 ${o.n}개` : `오늘은 ${o.t}개`;
+    return `<div class="pu-mini"><button type="button" class="pu-go" data-act="mv-show"><span class="mx-th">${moThumb("push", o.g.easy)}</span><span><strong>팔굽혀펴기</strong><small>${sub}</small></span></button>${o.ok ? `<span class="pu-ck">${ICON.check}</span>` : o.rest ? "" : `<button class="primary small" data-act="mv-padd" data-n="${o.next}">${puDid(o.next)}</button>`}</div>`;
+  }
+  // ----- 기록 -----
+  function puPut(k, v) { if (!S.plus) return; if (v) S.plus.log[k] = v; else delete S.plus.log[k]; save(); render(); }
+  function puLog(k, v, msg, el) {
+    const o = S.plus.log[k] || null, was = puOk(o), arc = document.querySelector(".pu-ring .p"), from = arc && o && !o.rest ? getComputedStyle(arc).strokeDasharray : "0 264", at = el && el.isConnected ? el.getBoundingClientRect() : null;
+    puPut(k, v); const done = k === key(today()) && !was && puOk(v), hit = done && PU_HIT.includes(v.g); buzz(hit ? 60 : 15);
+    toast(hit ? `하루 ${v.g}개까지 왔어요!` : msg, () => puPut(k, o)); if (moStill()) return;
+    const now = document.querySelector(".pu-ring .p"), num = document.querySelector(".pu-ring b");   // 움직이던 자리에서 이어서 채워요
+    if (now && v && !v.rest && k === key(today())) { now.animate([{ strokeDasharray: from }, { strokeDasharray: now.getAttribute("stroke-dasharray") }], { duration: 620, easing: "cubic-bezier(.2,.9,.25,1)" }); num.animate([{ transform: "scale(.82)" }, { transform: "scale(1.07)", offset: .55 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" }); }
+    if (done) { const r = document.querySelector(".pu-ring"); mvBurst(r ? r.getBoundingClientRect() : at, hit); }
+  }
+  // ----- 정하기 -----
+  function openPlus() {
+    const g = puGoal(), tk = key(today()), live = g && tk <= g.end, dec = today().getMonth() === 11, y = today().getFullYear() + (dec ? 1 : 0);
+    const c = live ? g : { name: PU_NAME, start: tk, end: `${y}-12-31`, step: 1, cap: 0, set: 10, jump: false }, n = live ? puTarget(g.start > tk ? g.start : tk) : 1;
+    const sel = (id, list, v) => `<select id="${id}">${list.map(([x, t]) => `<option value="${x}"${String(x) === String(v) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+    modalKind = "plus"; fs = { n };
+    document.getElementById("modal-body").innerHTML = `<h2>팔굽혀펴기 목표</h2><div class="pu-f"><label>목표 이름<input id="pg-n" maxlength="30" value="${esc(c.name)}"></label>
+      <div class="row"><label>${live && g.start < tk ? "오늘 할 개수" : "첫날 개수"}<input type="number" id="pg-c" inputmode="numeric" min="1" max="${PU_TOP}" value="${n}"></label><label>하루에 늘릴 개수${sel("pg-p", PU_STEPS.map(x => [x, x + "개"]), c.step)}</label></div>
+      <div class="note" id="pg-pv"></div>
+      <label>하루 빠지면${sel("pg-j", [["", "개수 그대로 이어가기"], ["1", "빠진 날만큼 늘려서 이어가기"]], c.jump ? "1" : "")}</label>
+      <div class="row"><label>한 번에 최대${sel("pg-s", PU_SETS.map(x => [x, x + "개씩"]), c.set)}</label><label>하루 최대 <small>(선택)</small><input type="number" id="pg-x" inputmode="numeric" min="0" max="${PU_TOP}" value="${c.cap || ""}" placeholder="없음"></label></div>
+      <div class="row"><label>시작<input type="date" id="pg-a" value="${c.start}"></label><label>끝<input type="date" id="pg-e" value="${c.end}"></label></div>
+      <div class="subnote" style="margin:-6px 0 14px">아프거나 쉬고 싶은 날은 ‘오늘은 쉬기’를 눌러요. 손목이나 어깨가 아프면 바로 멈추고, 계속 아프면 부모님께 말해요.</div></div><div class="err" id="err"></div>
+      <div class="btns">${live ? '<button class="danger small" data-act="mv-pstop">목표 끝내기</button>' : ""}<span class="spacer"></span><button class="primary" data-act="mv-psave">${live ? "저장" : "시작"}</button></div>`;
+    puPreview(); openModal();
+  }
+  function puForm() {
+    const tk = key(today()), old = puGoal(), live = old && tk <= old.end, s = gv("pg-a"), e = gv("pg-e"), n = Math.round(Number(gv("pg-c"))), cap = gv("pg-x") === "" ? 0 : Math.round(Number(gv("pg-x")));
+    if (!isKey(s) || !isKey(e) || e < s || e < tk) return { err: "날짜를 확인해 주세요." };
+    if (!(n >= 1 && n <= PU_TOP)) return { err: `개수는 1개부터 ${PU_TOP}개까지 적어요.` };
+    if (!(cap >= 0 && cap <= PU_TOP) || (cap && cap < n)) return { err: "하루 최대는 지금 개수보다 많아야 해요." };
+    const k = s > tk ? s : tk, keep = live && n === fs.n && s === old.start;   // 개수를 안 바꿨으면 이어 오던 셈을 그대로 둬요
+    return { goal: { id: live ? old.id : uid(), name: gv("pg-n"), start: s, end: e, step: +gv("pg-p"), cap, set: +gv("pg-s"), jump: !!gv("pg-j"), easy: !!(old && old.easy), k: keep ? old.k : k, n: keep ? old.n : n }, n, from: k };
+  }
+  function puPreview() {
+    const el = document.getElementById("pg-pv"); if (!el) return; const f = puForm(); if (f.err) { el.textContent = f.err; return; }
+    const { goal: g, n, from } = f, d = parseKey(g.end), x = puAt(n, g.step, g.cap, from, g.end);
+    el.textContent = `하루도 안 빠지면 ${d.getMonth() + 1}월 ${d.getDate()}일에는 하루 ${x}개예요.${x > 100 && !g.cap ? " 너무 많아지면 ‘하루 최대’를 정해요." : ""}`;
+  }
+  const PU_MODAL = { pick: "mvpick", plus: "plushow" };   // 그림이 들어 있는 창
+  function openPlusHow() {
+    const easy = puGoal().easy, x = exOf("push", easy); modalKind = "plushow"; fs = null;
+    document.getElementById("modal-body").innerHTML = `<h2>${x.n}</h2><div class="cl-att" style="--c:var(--blue)">${[["", "기본"], ["1", "쉽게"]].map(([v, t]) => `<button type="button" class="${!!v === easy ? "on" : ""}" data-act="mv-peasy" data-v="${v}" aria-pressed="${!!v === easy}">${t}</button>`).join("")}</div>${moStage("push", easy, "plus")}<div style="margin-top:14px">${mxHow(x)}</div><div class="btns"><span class="spacer"></span><button class="primary" data-act="close">닫기</button></div>`;
+    openModal(); moScan();
+  }
+  function openPlusDay(k) {
+    const l = S.plus.log[k], d = parseKey(k), t = puTarget(k); modalKind = "plusday"; fs = { k };
+    document.getElementById("modal-body").innerHTML = `<h2>${d.getMonth() + 1}월 ${d.getDate()}일 팔굽혀펴기</h2><div class="note">이날 목표는 ${t}개예요.</div>
+      <div class="pu-step pu-f"><button type="button" class="ghost" data-act="mv-pstep" data-d="-1" aria-label="하나 빼기">−</button><input type="number" id="pd-n" inputmode="numeric" min="0" max="9999" value="${l && !l.rest ? l.n : 0}" aria-label="한 개수"><button type="button" class="ghost" data-act="mv-pstep" data-d="1" aria-label="하나 더하기">+</button></div><div class="err" id="err"></div>
+      <div class="btns"><button class="ghost small" data-act="mv-pdrest">쉰 날로 적기</button>${l ? '<button class="danger small" data-act="mv-pdclr">지우기</button>' : ""}<span class="spacer"></span><button class="primary" data-act="mv-pdsave">저장</button></div>`;
+    openModal();
+  }
+  function puClick(a, el) {
+    const tk = key(today()), g = puGoal();
+    if (a === "mv-pset") return openPlus();
+    if (a === "mv-psave") {
+      const f = puForm(); if (f.err) return setErr(f.err);
+      S.plus = normPlus({ goal: f.goal, log: (S.plus || {}).log }); const l = S.plus.log[tk]; if (l && !l.rest && f.from === tk) l.g = f.n;
+      puPage = 0; save(); closeModal(); render(); return toast(g ? "목표를 저장했어요" : f.goal.start > tk ? `${ddLabel(dayDiff(f.goal.start))}, 준비됐어요` : `시작했어요. 오늘은 ${puTarget(tk)}개예요`);
+    }
+    if (!g) return;
+    if (a === "mv-padd") { const o = puNow(), n = o.n + puInt(el.dataset.n, 1, PU_TOP, 1); puLog(tk, { n, g: o.t }, n >= o.t ? "오늘 몫을 채웠어요" : `${n}개 했어요. ${o.t - n}개 남았어요`, el); }
+    else if (a === "mv-prest") puLog(tk, { rest: true }, "오늘은 푹 쉬어요");
+    else if (a === "mv-punrest") puPut(tk, null);
+    else if (a === "mv-phow") openPlusHow();
+    else if (a === "mv-peasy") { g.easy = !!el.dataset.v; save(); openPlusHow(); render(); }
+    else if (a === "mv-ppage") { puPage = Math.min(0, puPage + +el.dataset.d); render(); }
+    else if (a === "mv-pday") { if (el.dataset.k <= tk) openPlusDay(el.dataset.k); }
+    else if (a === "mv-pstep") { const i = document.getElementById("pd-n"); i.value = puInt(puInt(i.value, 0, 9999, 0) + +el.dataset.d, 0, 9999, 0); buzz(8); }
+    else if (a === "mv-pdrest") { const k = fs.k; closeModal(); puLog(k, { rest: true }, "쉰 날로 적었어요"); }
+    else if (a === "mv-pdclr") { const k = fs.k; closeModal(); puLog(k, null, "기록을 지웠어요"); }
+    else if (a === "mv-pdsave") { const k = fs.k, n = puInt(gv("pd-n"), 0, 9999, -1); if (n < 0) return setErr("개수를 숫자로 적어 주세요."); const t = puTarget(k); closeModal(); puLog(k, n ? { n, g: t } : null, n ? `${n}개로 적었어요` : "기록을 지웠어요"); }
+    else if (a === "mv-pstop") { if (!armed(el, "한 번 더 누르면 끝나요")) return; const old = g; S.plus = normPlus({ ...S.plus, goal: null }); save(); closeModal(); render(); toast("목표를 끝냈어요. 기록은 남아 있어요", () => { S.plus = normPlus({ goal: old, log: (S.plus || {}).log }); save(); render(); }); }
+  }
+  document.addEventListener("input", e => { if (modalKind === "plus") puPreview(); });
+  document.addEventListener("change", e => { if (modalKind === "plus") puPreview(); });
   // ===== v6.6.0: 아는 운동으로 바꾸고, 하는 법을 움직이는 그림으로 =====
   // 그림은 관절 위치(자세)만 적어 두고 팔다리를 계산해서 그려요. viewBox 0 -20 200 156, 바닥 y=131
   const MO_L = { tor: 40, ua: 19, fa: 19, th: 25, sh: 25 }, rad = a => a * Math.PI / 180;
@@ -6739,7 +6899,7 @@ ${base}
   function moTick(now) {
     moRaf = 0; const dt = Math.min(.05, Math.max(0, (now - moLast) / 1000)); moLast = now;
     for (const [k, s] of moSims) {
-      if (!s.el.isConnected || (k === "pick" && modalKind !== "mvpick")) {   // 닫은 창의 그림은 멈춰요
+      if (!s.el.isConnected || (PU_MODAL[k] && modalKind !== PU_MODAL[k])) {   // 닫은 창의 그림은 멈춰요
         moSims.delete(k); continue; }
       const to = moTarget(s, now), n = 4, h = dt / n; s.soft = Math.max(0, s.soft - dt / .6);
       const w = (s.m.fn ? 26 : s.m.w || 5) * (1 - s.soft) + 7 * s.soft;
@@ -6884,9 +7044,13 @@ ${base}
     openModal();
   }
   // ---------- AI에게 알려 줄 요약 ----------
+  function puLine() {
+    const o = puNow(); if (!o) return "없음"; const st = puStats();
+    return `${o.g.name} ${o.g.start}~${o.g.end}, 하루 ${o.g.step}개씩 늘림, 오늘 목표 ${o.t}개, 오늘 ${o.rest ? "쉼" : o.n + "개 함"}, 다 한 날 ${st.days}일, 모두 ${st.sum}개`;
+  }
   function summarizeLife() {
     const o = moveStats(), up = []; for (let i = 0; i < 7; i++) { const d = addDays(today(), i); academyOn(d).forEach(b => up.push(`- ${key(d)}(${DAYS[d.getDay()]}) ${b.name} ${b.start}-${b.end}${b.extra ? " 보강" : ""}`)); }
-    return `${hid("study") ? "" : `[앞으로 7일 학원]\n${up.join("\n") || "없음"}\n`}${hid("workout") ? "" : `[매일 운동 챌린지]\n${o ? `${o.g.name} ${o.g.start}~${o.g.end}, 하루 최소 ${o.g.min}분, 연속 ${o.streak}일, 완료 ${o.done}일, 빠진 날 ${o.miss}일, 오늘 ${o.today ? "완료" : "아직"}` : "없음"}`}`;
+    return `${hid("study") ? "" : `[앞으로 7일 학원]\n${up.join("\n") || "없음"}\n`}${hid("workout") ? "" : `[매일 운동 챌린지]\n${o ? `${o.g.name} ${o.g.start}~${o.g.end}, 하루 최소 ${o.g.min}분, 연속 ${o.streak}일, 완료 ${o.done}일, 빠진 날 ${o.miss}일, 오늘 ${o.today ? "완료" : "아직"}` : "없음"}\n[팔굽혀펴기 하루 더하기]\n${puLine()}`}`;
   }
 
   // ---------- 이벤트 ----------
@@ -6939,6 +7103,7 @@ ${base}
     else if (a === "mv-rtn") rtNext(true);
     else if (a === "mv-rte") rtEasy();
     else if (a.startsWith("mv-x")) mxClick(a, el);
+    else if (a.startsWith("mv-p")) puClick(a, el);
     else if (a === "wk-day") openDay(el.dataset.k);
     else if (a === "wk-report") openReport();
   });
@@ -6978,6 +7143,8 @@ ${base}
 - {"type":"add_extra_class","class":"학원 이름","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM"} (보강) / {"type":"delete_extra_class","class":"","date":"YYYY-MM-DD"}
 - {"type":"add_break","name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD","all":true|false} (방학은 all=false로 학교만, 여행은 all=true로 학원까지 비움) / {"type":"delete_break","name":""}
 - {"type":"set_challenge","name":"","start":"YYYY-MM-DD","end":"YYYY-MM-DD","min":5~60,"time":"HH:MM","cue":"","homeOk":true|false} (매일 운동 챌린지 시작·수정. 바꿀 항목만)
+- {"type":"log_pushups","count":그날 한 전체 개수,"date":"YYYY-MM-DD","rest":true|false} (팔굽혀펴기 기록. 쉰 날은 rest=true)
+- {"type":"set_pushups","today":오늘 할 개수,"step":1|2|3|5,"cap":하루 최대(없으면 0),"end":"YYYY-MM-DD"} (팔굽혀펴기 하루 더하기 목표 시작·수정. 바꿀 항목만)
 - {"type":"update_rule","name":"반복 숙제 이름","new_name":"","createDay":0~6,"dueDay":0~6,"est":분,"priority":"","active":true|false}
 - {"type":"protect_streak","id":"습관id","date":"YYYY-MM-DD"} (지난 14일 안의 빠진 날 연속 기록 보호, 한 달 2일까지)
 - {"type":"rename","kind":"category|subject|tile","from":"","to":""} / {"type":"update_dday","name":"","new_name":"","date":"YYYY-MM-DD","color":""}
@@ -7018,6 +7185,18 @@ ${base}
     if (type === "add_break") { if (!okD(a.start) || !okD(a.end) || a.end < a.start) return fail("기간의 시작과 끝 날짜가 필요해요"), true; S.breaks.push({ id: uid(), name: nstr(a.name, 20) || "쉬는 기간", start: a.start, end: a.end, all: !!a.all }); ok(`${nstr(a.name, 20) || "쉬는 기간"} ${a.start}~${a.end} (${a.all ? "학교·학원 모두" : "학교만"} 비움)`); return true; }
     if (type === "delete_break") { const n = nstr(a.name, 20), hit = S.breaks.filter(b => n && b.name.includes(n)); if (hit.length !== 1) return fail("지울 기간을 찾지 못했어요"), true; S.breaks = S.breaks.filter(b => b !== hit[0]); ok(`기간 삭제: ${hit[0].name}`); return true; }
     if (type === "set_challenge") { const old = S.move.goal, y = today().getFullYear(), g = { name: "매일 나가기", start: tk, end: `${y}-12-31`, min: 10, time: "18:00", cue: "", homeOk: true, ...(old || {}) }; ["name", "start", "end", "min", "time", "cue", "homeOk"].forEach(k => { if (a[k] != null && a[k] !== "") g[k] = a[k]; }); if (!okD(g.start) || !okD(g.end) || g.end < g.start) return fail("챌린지 날짜를 확인해 주세요"), true; S.move.goal = g; normLife(); ok(`챌린지: ${S.move.goal.name} 하루 ${S.move.goal.min}분, ${S.move.goal.time}`); return true; }
+    if (type === "log_pushups") {
+      if (!puGoal()) return fail("팔굽혀펴기 목표를 먼저 시작해 주세요"), true; const d = okD(a.date) ? a.date : tk, n = Math.round(num(a.count) || 0); if (d > tk || (a.rest !== true && n < 1)) return fail("팔굽혀펴기 날짜나 개수를 확인해 주세요"), true;
+      const g = puTarget(d); S.plus.log[d] = a.rest === true ? { rest: true } : { n: Math.min(9999, n), g }; ok(`팔굽혀펴기 (${d}): ${a.rest === true ? "쉼" : n + "개"}`); return true;
+    }
+    if (type === "set_pushups") {
+      const old = puGoal(), live = old && tk <= old.end, g = live ? { ...old } : { id: uid(), name: PU_NAME, start: tk, end: `${today().getFullYear()}-12-31`, k: tk, n: 1 };
+      if (a.end != null && a.end !== "") { if (!okD(a.end) || a.end < g.start || a.end < tk) return fail("팔굽혀펴기 끝나는 날을 확인해 주세요"), true; g.end = a.end; }
+      if (a.step != null) { if (!PU_STEPS.includes(+a.step)) return fail("하루에 늘릴 개수는 1, 2, 3, 5 중에서 골라요"), true; g.step = +a.step; }
+      if (a.cap != null) g.cap = num(a.cap) || 0;
+      const n = a.today == null ? 0 : puInt(a.today, 1, PU_TOP, 0); if (n) { g.k = g.start > tk ? g.start : tk; g.n = n; }
+      S.plus = normPlus({ goal: g, log: (S.plus || {}).log }); const l = S.plus.log[tk]; if (n && l && !l.rest) l.g = n; ok(`팔굽혀펴기 목표: 오늘 ${puTarget(tk)}개, 하루 ${S.plus.goal.step}개씩`); return true;
+    }
     if (type === "update_rule") { const n = nstr(a.name, 120), hit = S.rules.filter(r => n && r.name.includes(n)); if (hit.length !== 1) return fail("고칠 반복 숙제를 찾지 못했어요"), true; const r = hit[0], day = v => v != null && +v >= 0 && +v <= 6; if (nstr(a.new_name, 120)) r.name = nstr(a.new_name, 120); if (day(a.createDay)) r.createDay = +a.createDay; if (day(a.dueDay)) r.dueDay = +a.dueDay; if (a.est != null) r.est = num(a.est) > 0 ? Math.round(num(a.est)) : null; if (PRI[a.priority]) r.priority = a.priority; if (a.active != null) { if (a.active && !r.active) r.lastGen = key(addDays(today(), -1)); r.active = !!a.active; } ok(`반복 숙제 수정: ${r.name}`); return true; }
     if (type === "protect_streak") { const x = find("habits", a); if (!x) return fail("습관을 찾지 못했어요"), true; if (!protectableDays(x).includes(a.date)) return fail(`${x.name}: 보호할 수 있는 날이 아니에요`), true; if (freezeLeft(x) < 1) return fail(`${x.name}: 이번 달 보호를 모두 썼어요`), true; x.freezes = (x.freezes || []).concat(a.date); ok(`${x.name} ${a.date} 연속 기록 보호`); return true; }
     if (type === "rename") {
@@ -7076,7 +7255,7 @@ ${base}
   }
 
   // ===== v5.6.0: 쓰다가 불편하던 것들 =====
-  const FORM_KINDS = ["habit", "task", "rule", "workout", "home-workout", "habit-day", "dday", "tile", "plblock", "move", "mvpick", "clsx", "clsb", "manual"];
+  const FORM_KINDS = ["habit", "task", "rule", "workout", "home-workout", "habit-day", "dday", "tile", "plblock", "move", "mvpick", "plus", "clsx", "clsb", "manual"];
   let modalDirty = false;
   modal.addEventListener("input", () => { modalDirty = true; });
   modal.addEventListener("click", e => { if (e.target.closest('[data-act="day"],[data-act="restday"],[data-act="plb-day"],[data-act="plb-preset"],[data-act="plb-color"],[data-act="pl-color"]')) modalDirty = true; });
@@ -7468,7 +7647,7 @@ ${base}
       merged[k] = mergeChanges(base[k], local[k], remote[k], () => { conflict = true; });
     }
     for (const k of LIFE_KEYS) {
-      const none = k === "move" ? { goal: null, log: {} } : k === "moves" ? null : k === "classDays" ? {} : [], b = base[k] ?? none;
+      const none = k === "move" ? { goal: null, log: {} } : k === "moves" || k === "plus" ? null : k === "classDays" ? {} : [], b = base[k] ?? none;
       merged[k] = remote[k] === undefined ? local[k] : mergeChanges(b, local[k] ?? none, remote[k], () => { conflict = true; });
     }
     return conflict ? null : merged;
@@ -7591,11 +7770,13 @@ ${base}
   const CLAUDE_BOX = {   // 종류마다 어디에 넣는지
     ...Object.fromEntries([["task", "tasks"], ["habit", "habits"], ["rule", "rules"], ["extra", "extraClasses"]].map(([k, n]) => [k, { get: () => S[n], set: v => { S[n] = v; } }])),
     block: { max: 30, get: () => normPlan(S.settings.plan).blocks, set: v => { S.settings.plan = normPlan({ ...normPlan(S.settings.plan), blocks: v }); } },
-    dday: { max: 12, get: () => ddays, set: v => { ddays = v; saveDD(); } }
+    dday: { max: 12, get: () => ddays, set: v => { ddays = v; saveDD(); } },
+    plus: { max: 1, get: () => puGoal() ? [puGoal()] : [], set: v => { S.plus = normPlus({ goal: v[0], log: (S.plus || {}).log }); } }   // 이미 목표가 있으면 바꾸지 않아요
   };
   function claudeMake(it) {
     const a = plainObj(it.data), id = "claude" + it.id, name = cut(a.name, it.kind === "habit" ? 30 : 120); if (!name) return null;   // id가 같아서 두 기기가 받아도 하나예요
     if (it.kind === "dday") return ddayClean([{ id, name, date: a.date, color: a.color }])[0] || null;
+    if (it.kind === "plus") { const s = isKey(a.start) ? a.start : key(today()); return (normPlus({ goal: { ...a, id, start: s, end: isKey(a.end) ? a.end : s.slice(0, 4) + "-12-31", k: s } }) || {}).goal || null; }
     if (it.kind === "extra" || it.kind === "block") {   // extra 는 학원 보강, block 은 매주 고정 일정
       const s = toMin(a.start), e = toMin(a.end); if (s == null || e == null || e <= s) return null;
       if (it.kind === "extra") return isKey(a.date) ? { id, name: cut(name, 20), date: a.date, start: hm(s), end: hm(e), color: "" } : null;
@@ -7701,7 +7882,7 @@ ${base}
     S = {
       habits: d.habits, categories: d.categories, subjects: d.subjects, tasks: d.tasks, rules: d.rules, workouts: d.workouts,
       settings: { ...DEFAULT_SETTINGS, ...(d.settings || {}) }, focusLog: d.focusLog, notes: d.notes, timer: null,
-      homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises, move: d.move, moves: d.moves, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
+      homeWorkouts: d.homeWorkouts, homeExercises: d.homeExercises, move: d.move, moves: d.moves, plus: d.plus, classDays: d.classDays, extraClasses: d.extraClasses, breaks: d.breaks
     };
     normalizeState();
     ddays = ddayClean(d.ddays);
