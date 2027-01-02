@@ -1280,6 +1280,7 @@ localStorage.setItem("habit-tracker-v4",JSON.stringify({habits:[{id:"h1",name:"�
   .pu-mini { display:flex; align-items:center; gap:10px; margin-top:14px; padding-top:10px; border-top:.5px solid var(--line); } .pu-go { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:48px; padding:0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .pu-go .mx-th { width:52px; } .pu-go .mo-s { height:38px; } .pu-go .mo-g { display:none; }
   .pu-go strong { display:block; font-size:16px; font-weight:600; } .pu-go small { display:block; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; } .pu-mini .primary { flex:none; min-height:44px; white-space:nowrap; } .pu-ck { width:30px; height:30px; border-radius:50%; background:var(--green); display:grid; place-items:center; flex:none; } .pu-ck .ico { width:17px; height:17px; margin:0; stroke:#fff; stroke-width:3; }
   .pu-step { display:flex; align-items:center; justify-content:center; gap:14px; margin:18px 0 6px; } .pu-step .ghost { width:56px; height:56px; padding:0 !important; border-radius:50%; font-size:26px; } .pu-step input { width:120px; margin:0; text-align:center; font-size:34px; font-weight:700; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .pu-f input, .pu-f select { background:var(--track); }   /* 창 바탕과 입력칸 색이 같아서 구분되게 */
   .pu-card .mv-act .ghost { padding-left:10px; padding-right:10px; }
   @media (prefers-reduced-motion:reduce) { .pu-sets i { transition:none; } }
   /* ===== v6.7.0: 메뉴 보이기·숨기기 스위치 ===== */
@@ -1426,7 +1427,7 @@ localStorage.setItem("habit-tracker-v4",JSON.stringify({habits:[{id:"h1",name:"�
   let fs = null;
   let animateNext = true;  // 탭/필터 전환 시에만 등장 애니메이션 재생
   let popId = null;        // 방금 완료 처리한 항목 (체크 버튼 애니메이션용)
-  const VERSION = "6.8.0";
+  const VERSION = "6.8.0b";
   const VERSION_LABEL = "v." + VERSION;
   document.getElementById("appVer").textContent = VERSION_LABEL;
   const FREEZE_MAX = 2;   // 습관마다 한 달에 보호할 수 있는 연속 기록 일수
@@ -6671,7 +6672,7 @@ ${base}
   function puWeek(o, st) {   // 7일씩 보기. 앞으로 올 날은 흐리게 미리 보여 줘요
     const { g, tk, t } = o, end = o.over ? g.end : tk, home = key(addDays(parseKey(end), -4)), anchor = home > g.start ? home : g.start;
     let first = key(addDays(parseKey(anchor), puPage * 7)); if (first < g.start) first = g.start;
-    const ks = Array.from({ length: 7 }, (_, i) => key(addDays(parseKey(first), i))), plan = k => k > tk && k <= g.end ? Math.min(g.cap || PU_TOP, puTarget(key(addDays(today(), 1))) + g.step * (puGap(tk, k) - 1)) : 0;
+    const ks = Array.from({ length: 7 }, (_, i) => key(addDays(parseKey(first), i))), plan = k => k > tk && k <= g.end ? puAt(o.rest ? puTarget(key(addDays(today(), 1))) : t, g.step, g.cap, o.rest ? key(addDays(today(), 1)) : tk, k) : 0;
     const top = Math.max(t, 1, ...ks.map(k => { const l = S.plus.log[k]; return l && !l.rest ? Math.max(l.n, l.g) : plan(k); }));
     const col = k => { const l = S.plus.log[k], d = parseKey(k), n = l && !l.rest ? l.n : 0, f = plan(k), off = k > tk || k > g.end;
       return `<button type="button" class="${k === tk ? "today" : ""}${off ? " off" : ""}" data-act="mv-pday" data-k="${k}"${off ? " disabled" : ""} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${off ? (f ? `${f}개 예정` : "") : l ? (l.rest ? "쉼" : `${l.g}개 중 ${n}개`) : "기록 없음"}"><span><i class="${puOk(l) ? "ok" : n ? "part" : f ? "plan" : ""}" style="height:${Math.round((n || f) / top * 100)}%"></i></span><b>${n || f || (l && l.rest ? "쉼" : k > g.end ? "" : "·")}</b><small>${k === tk ? "오늘" : `${d.getMonth() + 1}.${d.getDate()}`}</small></button>`; };
@@ -6698,13 +6699,13 @@ ${base}
     const c = live ? g : { name: PU_NAME, start: tk, end: `${y}-12-31`, step: 1, cap: 0, set: 10, jump: false }, n = live ? puTarget(g.start > tk ? g.start : tk) : 1;
     const sel = (id, list, v) => `<select id="${id}">${list.map(([x, t]) => `<option value="${x}"${String(x) === String(v) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
     modalKind = "plus"; fs = { n };
-    document.getElementById("modal-body").innerHTML = `<h2>팔굽혀펴기 목표</h2><label>목표 이름<input id="pg-n" maxlength="30" value="${esc(c.name)}"></label>
+    document.getElementById("modal-body").innerHTML = `<h2>팔굽혀펴기 목표</h2><div class="pu-f"><label>목표 이름<input id="pg-n" maxlength="30" value="${esc(c.name)}"></label>
       <div class="row"><label>${live && g.start < tk ? "오늘 할 개수" : "첫날 개수"}<input type="number" id="pg-c" inputmode="numeric" min="1" max="${PU_TOP}" value="${n}"></label><label>하루에 늘릴 개수${sel("pg-p", PU_STEPS.map(x => [x, x + "개"]), c.step)}</label></div>
       <div class="note" id="pg-pv"></div>
       <label>하루 빠지면${sel("pg-j", [["", "개수 그대로 이어가기"], ["1", "빠진 날만큼 늘려서 이어가기"]], c.jump ? "1" : "")}</label>
       <div class="row"><label>한 번에 최대${sel("pg-s", PU_SETS.map(x => [x, x + "개씩"]), c.set)}</label><label>하루 최대 <small>(선택)</small><input type="number" id="pg-x" inputmode="numeric" min="0" max="${PU_TOP}" value="${c.cap || ""}" placeholder="없음"></label></div>
       <div class="row"><label>시작<input type="date" id="pg-a" value="${c.start}"></label><label>끝<input type="date" id="pg-e" value="${c.end}"></label></div>
-      <div class="subnote" style="margin:-6px 0 14px">아프거나 쉬고 싶은 날은 ‘오늘은 쉬기’를 눌러요. 손목이나 어깨가 아프면 바로 멈추고, 계속 아프면 부모님께 말해요.</div><div class="err" id="err"></div>
+      <div class="subnote" style="margin:-6px 0 14px">아프거나 쉬고 싶은 날은 ‘오늘은 쉬기’를 눌러요. 손목이나 어깨가 아프면 바로 멈추고, 계속 아프면 부모님께 말해요.</div></div><div class="err" id="err"></div>
       <div class="btns">${live ? '<button class="danger small" data-act="mv-pstop">목표 끝내기</button>' : ""}<span class="spacer"></span><button class="primary" data-act="mv-psave">${live ? "저장" : "시작"}</button></div>`;
     puPreview(); openModal();
   }
@@ -6730,7 +6731,7 @@ ${base}
   function openPlusDay(k) {
     const l = S.plus.log[k], d = parseKey(k), t = puTarget(k); modalKind = "plusday"; fs = { k };
     document.getElementById("modal-body").innerHTML = `<h2>${d.getMonth() + 1}월 ${d.getDate()}일 팔굽혀펴기</h2><div class="note">이날 목표는 ${t}개예요.</div>
-      <div class="pu-step"><button type="button" class="ghost" data-act="mv-pstep" data-d="-1" aria-label="하나 빼기">−</button><input type="number" id="pd-n" inputmode="numeric" min="0" max="9999" value="${l && !l.rest ? l.n : 0}" aria-label="한 개수"><button type="button" class="ghost" data-act="mv-pstep" data-d="1" aria-label="하나 더하기">+</button></div><div class="err" id="err"></div>
+      <div class="pu-step pu-f"><button type="button" class="ghost" data-act="mv-pstep" data-d="-1" aria-label="하나 빼기">−</button><input type="number" id="pd-n" inputmode="numeric" min="0" max="9999" value="${l && !l.rest ? l.n : 0}" aria-label="한 개수"><button type="button" class="ghost" data-act="mv-pstep" data-d="1" aria-label="하나 더하기">+</button></div><div class="err" id="err"></div>
       <div class="btns"><button class="ghost small" data-act="mv-pdrest">쉰 날로 적기</button>${l ? '<button class="danger small" data-act="mv-pdclr">지우기</button>' : ""}<span class="spacer"></span><button class="primary" data-act="mv-pdsave">저장</button></div>`;
     openModal();
   }
